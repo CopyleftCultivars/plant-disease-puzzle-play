@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plant Disease Puzzle</title>
+<style>
+:root {
+  --bg: #f6f1e7;
+  --surface: #fffdf8;
+  --ink: #2b2a24;
+  --muted: #6a665a;
+  --line: #ddd5c3;
+  --accent: #3b7a4b;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebd9;
+  --cellbg: #efe8d8;
+  --done: #cde5c0;
+  --gapdot: #b07f2c;
+  --focus: #1b5fb0;
+  --warn: #b3402a;
+  --star: #d9a21b;
+  --star-off: #d6cfbd;
+  --track: #e4dccb;
+  --lit-ring: #2b2a24;
+  --nt-A: #009E73;
+  --nt-C: #0072B2;
+  --nt-G: #E69F00;
+  --nt-T: #D55E00;
+  --nt-A-ink: #0b1a14;
+  --nt-C-ink: #ffffff;
+  --nt-G-ink: #1f1500;
+  --nt-T-ink: #1c0c00;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c2019;
+    --surface: #262b23;
+    --ink: #ece8da;
+    --muted: #aca794;
+    --line: #3d4437;
+    --accent: #86c493;
+    --accent-ink: #0f1f10;
+    --accent-soft: #2f4232;
+    --cellbg: #30362b;
+    --done: #3f5a38;
+    --gapdot: #d7a54e;
+    --focus: #8ec0ff;
+    --warn: #ff9a85;
+    --star: #f0bd3a;
+    --star-off: #4a5143;
+    --track: #394032;
+    --lit-ring: #f4f0e2;
+    --nt-A: #009E73;
+    --nt-C: #0072B2;
+    --nt-G: #E69F00;
+    --nt-T: #D55E00;
+    --nt-A-ink: #0b1a14;
+    --nt-C-ink: #ffffff;
+    --nt-G-ink: #1f1500;
+    --nt-T-ink: #1c0c00;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c2019;
+  --surface: #262b23;
+  --ink: #ece8da;
+  --muted: #aca794;
+  --line: #3d4437;
+  --accent: #86c493;
+  --accent-ink: #0f1f10;
+  --accent-soft: #2f4232;
+  --cellbg: #30362b;
+  --done: #3f5a38;
+  --gapdot: #d7a54e;
+  --focus: #8ec0ff;
+  --warn: #ff9a85;
+  --star: #f0bd3a;
+  --star-off: #4a5143;
+  --track: #394032;
+  --lit-ring: #f4f0e2;
+  --nt-A: #009E73;
+  --nt-C: #0072B2;
+  --nt-G: #E69F00;
+  --nt-T: #D55E00;
+  --nt-A-ink: #0b1a14;
+  --nt-C-ink: #ffffff;
+  --nt-G-ink: #1f1500;
+  --nt-T-ink: #1c0c00;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+h1 { font-size: 1.7rem; line-height: 1.15; margin: 8px 0 4px; }
+h2 { font-size: 1.25rem; margin: 8px 0; }
+p { margin: 0 0 12px; }
+.tagline { color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+.note, .small { color: var(--muted); font-size: 0.9rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+}
+.stack { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+button.danger { border-color: var(--warn); color: var(--warn); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, textarea:focus-visible, .cell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.seg { display: flex; gap: 0; }
+.seg button { flex: 1; border-radius: 0; }
+.seg button:first-child { border-radius: 12px 0 0 12px; }
+.seg button:last-child { border-radius: 0 12px 12px 0; border-left-width: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.seg button[aria-pressed="true"] + button { border-left-width: 0; }
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  font: 0.8rem/1.3 ui-monospace, Menlo, Consolas, monospace;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  resize: vertical;
+}
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.status { color: var(--accent); font-weight: 600; }
+.steps { padding-left: 0; list-style: none; margin: 0 0 12px; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 38px; }
+.steps li::before {
+  content: counter(s);
+  position: absolute; left: 0; top: 6px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-weight: 700;
+}
+.demo { display: flex; justify-content: center; margin: 4px 0 14px; }
+
+/* puzzle screen */
+.phead { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.phead .title { flex: 1; font-weight: 700; }
+.phead .tag { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+.iconbtn { width: 44px; padding: 0; display: grid; place-items: center; }
+.iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.score { margin: 2px 0 6px; }
+.track { position: relative; height: 14px; border-radius: 7px; background: var(--track); overflow: visible; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--accent); transition: width 120ms ease-out; max-width: 100%; }
+.mark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.mark.comp { background: var(--gapdot); }
+.mark.start { background: var(--gapdot); }
+.armnote { margin-top: 6px; }
+.legend { display: flex; justify-content: space-between; gap: 6px; font-size: 0.78rem; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+.legend b { color: var(--ink); }
+.stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+.stars svg { width: 20px; height: 20px; fill: var(--star-off); }
+.stars svg.on { fill: var(--star); }
+.stars.big svg { width: 44px; height: 44px; }
+.tokens { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 20px; margin: 4px 0 6px; font-size: 0.8rem; color: var(--muted); }
+.tdot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gapdot); }
+.tdot.on { background: var(--gapdot); }
+.actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.actions button { padding: 0 2px; font-size: 0.9rem; }
+
+/* board */
+.board-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.board { --guidew: 36px; display: flex; width: max-content; margin: 0 auto; }
+.guidecol { position: sticky; left: 0; z-index: 3; width: var(--guidew); flex: none; background: var(--surface); border-right: 1px solid var(--line); }
+.grow { position: relative; height: var(--cell); display: flex; align-items: center; justify-content: center; gap: 1px; background: var(--surface); }
+.grow.done { background: var(--done); }
+.grow::after { content: ""; position: absolute; left: 3px; bottom: 1px; height: 3px; width: calc((100% - 6px) * var(--p, 0)); border-radius: 2px; background: var(--accent); opacity: 0.7; }
+.chip { width: 15px; height: 15px; border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
+.dash { color: var(--muted); font-size: 0.8rem; }
+.nt-A { background: var(--nt-A); color: var(--nt-A-ink); }
+.nt-C { background: var(--nt-C); color: var(--nt-C-ink); }
+.nt-G { background: var(--nt-G); color: var(--nt-G-ink); }
+.nt-T { background: var(--nt-T); color: var(--nt-T-ink); }
+.field { position: relative; flex: none; width: calc(var(--n) * var(--cell)); height: calc(var(--rows) * var(--cell)); }
+.cells { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); }
+.cell {
+  background: var(--cellbg);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  display: grid; place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.cell.done { background: var(--done); }
+.cell.gap::after { content: ""; width: 34%; height: 34%; border-radius: 50%; background: var(--gapdot); }
+.tiles { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+.tile {
+  position: absolute; left: 0; top: 0;
+  width: var(--cell); height: var(--cell);
+  padding: 2px;
+  transform: translate(calc(var(--x) * var(--cell)), calc(var(--y) * var(--cell)));
+  transition: transform 120ms ease-out;
+}
+.face {
+  width: 100%; height: 100%;
+  border-radius: 24%;
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-size: calc(var(--cell) * 0.5);
+  line-height: 1;
+  opacity: 0.55;
+}
+.tile.lit .face { opacity: 1; box-shadow: 0 0 0 1.5px var(--lit-ring); }
+.board.static { pointer-events: none; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes flash { 0%, 100% { filter: none; } 50% { filter: brightness(0.6); } }
+.cell.shake, .tile.shake .face { animation: shake 260ms ease-in-out; }
+
+.result { text-align: center; padding: 20px 14px; }
+.result .big { font-size: 1.1rem; margin: 10px 0 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .fill { transition: none; }
+  .cell.shake, .tile.shake .face { animation: flash 260ms linear; }
+}
+
+a { color: var(--accent); text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Built by scripts/export_puzzles.py. Do not edit.
+window.PUZZLES = [{"id":"pe533feda","level":1,"bases":["CCCA","CTCTC","TCT","CCT","TTT","CCC"],"guide":["C","T","C","T","A","T","CT"],"rows":7,"base_score":10.0,"par":14.0,"greedy_score":17.0,"tokens":7,"layout":[[1,2,3,4],[0,1,2,3,4],[1,2,3],[1,2,3],[1,2,3],[1,2,3]],"fix_tokens":8},{"id":"p7ad7a46c","level":1,"bases":["TTT","TTT","TTGT","TATA","TATA","TTTT"],"guide":["T","TC","TA","T","TA","TA","TC"],"rows":7,"base_score":17.9,"par":20.9,"greedy_score":22.8,"tokens":6,"layout":[[0,1,2],[1,2,4],[0,1,2,4],[1,2,3,4],[0,1,2,4],[0,1,2,4]],"fix_tokens":9},{"id":"pb877201e","level":1,"bases":["CTTT","TCT","CCC","TCCT","CTGT","CTCT"],"guide":["T","C","TG","TC","T","TG","A"],"rows":7,"base_score":12.0,"par":17.0,"greedy_score":20.9,"tokens":8,"layout":[[1,2,3,4],[2,3,4],[1,2,3],[1,2,3,4],[1,2,3,4],[1,2,3,4]],"fix_tokens":10},{"id":"pe387fc34","level":1,"bases":["ACC","GGGGG","GAG","TGG","GGGG","AGG"],"guide":["G","G","A","G","G","G","G"],"rows":7,"base_score":10.0,"par":13.0,"greedy_score":16.0,"tokens":8,"layout":[[2,3,4],[0,1,2,3,4],[2,3,4],[2,3,4],[0,2,3,4],[2,3,4]],"fix_tokens":12},{"id":"p4146289c","level":1,"bases":["CAAT","TTTT","TCCA","CCA","TTAA","TACA"],"guide":["TC","C","AT","CT","AT","CT","T"],"rows":7,"base_score":14.9,"par":18.9,"greedy_score":21.9,"tokens":7,"layout":[[0,2,3,4],[0,2,3,4],[0,2,3,4],[0,2,3],[0,2,3,4],[0,2,3,4]],"fix_tokens":9},{"id":"p34993697","level":1,"bases":["GACAG","TATAG","GACAT","GAAGA","CAAG","CACAG"],"guide":["G","A","C","A","AG","GT","GA"],"rows":7,"base_score":20.9,"par":23.9,"greedy_score":26.8,"tokens":7,"layout":[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3],[0,1,2,3,4]],"fix_tokens":7},{"id":"p82854c40","level":1,"bases":["AAG","ATG","AGG","AGT","CAGAG","AGA"],"guide":["C","A","AG","GT","GA","T","T"],"rows":7,"base_score":9.0,"par":15.0,"greedy_score":19.9,"tokens":10,"layout":[[2,3,4],[2,3,4],[2,3,4],[2,3,4],[0,1,2,3,4],[2,3,4]],"fix_tokens":13},{"id":"p9bd0e739","level":1,"bases":["CAAT","CCAA","CTAAG","CCA","CAAA","CAAG"],"guide":["CT","T","AC","A","GA","TG","T"],"rows":7,"base_score":18.8,"par":22.8,"greedy_score":26.700000000000003,"tokens":9,"layout":[[0,2,3,4],[0,2,3,4],[0,1,2,3,4],[0,3,4],[0,2,3,4],[0,2,3,4]],"fix_tokens":9},{"id":"p23944abf","level":1,"bases":["TCT","TTT","CTT","TTC","AGTCT","TCG"],"guide":["A","T","C","T","T","TC","CT"],"rows":7,"base_score":6.0,"par":11.0,"greedy_score":15.0,"tokens":9,"layout":[[1,2,3],[1,2,3],[1,2,3],[1,2,3],[0,1,2,3,4],[1,2,3]],"fix_tokens":9},{"id":"p71800cc0","level":1,"bases":["GTCC","TCC","GCCGG","GAC","GTAC","GTCCG"],"guide":["G","T","C","C","G","GC","G"],"rows":7,"base_score":18.0,"par":21.0,"greedy_score":22.9,"tokens":6,"layout":[[0,1,2,3],[0,1,2],[0,1,2,3,4],[0,1,2],[0,1,2,3],[0,1,2,3,4]],"fix_tokens":6},{"id":"p31eeace0","level":1,"bases":["AGTG","ATA","TGT","TGTC","TTG","ATG"],"guide":["T","A","G","TG","GA","G","T"],"rows":7,"base_score":6.0,"par":13.0,"greedy_score":18.9,"tokens":11,"layout":[[1,2,3,4],[1,3,4],[1,3,4],[0,1,3,4],[1,3,4],[1,3,4]],"fix_tokens":13},{"id":"pe5647fc5","level":1,"bases":["AAG","AGT","GGT","TTGT","AGGG","AGAGG"],"guide":["GA","TG","A","G","T","G","AG"],"rows":7,"base_score":13.0,"par":16.0,"greedy_score":18.0,"tokens":6,"layout":[[0,1,4],[0,1,4],[0,1,4],[0,1,3,4],[0,1,3,4],[0,1,2,3,4]],"fix_tokens":11},{"id":"p0e05ea84","level":2,"bases":["TCCT","TCC","CCCC","CCTCTC","TCTT","TTCT"],"guide":["CT","C","T","C","T","A","T","CT"],"rows":8,"base_score":16.9,"par":20.9,"greedy_score":23.9,"tokens":7,"layout":[[0,2,3,4],[0,2,3],[0,2,3,4],[0,1,2,3,4,5],[0,2,3,4],[0,2,3,4]],"fix_tokens":8},{"id":"p4524b208","level":2,"bases":["AGCCG","AACCG","ACGCG","ACACG","AGTCG","AAG"],"guide":["A","A","GA","C","C","G","CG","CT"],"rows":8,"base_score":16.9,"par":21.9,"greedy_score":26.8,"tokens":8,"layout":[[1,2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[1,2,5]],"fix_tokens":11},{"id":"p2390ed18","level":2,"bases":["ATA","CTGT","GTT","TGT","GGTA","GTA"],"guide":["G","GA","TG","G","A","T","C","A"],"rows":8,"base_score":9.0,"par":14.0,"greedy_score":17.9,"tokens":10,"layout":[[1,2,4],[1,2,4,5],[1,2,4],[1,2,4],[0,1,2,4],[1,2,4]],"fix_tokens":14},{"id":"pe88206e1","level":2,"bases":["CAC","TAC","GAC","CGC","GTC","TCACAC"],"guide":["T","C","A","C","AG","C","TC","A"],"rows":8,"base_score":7.0,"par":13.0,"greedy_score":17.9,"tokens":8,"layout":[[3,4,5],[3,4,5],[3,4,5],[3,4,5],[3,4,5],[0,1,2,3,4,5]],"fix_tokens":18},{"id":"p25901537","level":2,"bases":["ATC","CCA","CCT","GCG","CAC","CCC"],"guide":["CA","G","A","CT","AT","A","C","T"],"rows":8,"base_score":6.0,"par":10.0,"greedy_score":13.0,"tokens":9,"layout":[[0,3,4],[0,3,4],[0,3,4],[0,3,4],[0,3,4],[0,3,4]],"fix_tokens":15},{"id":"p432ce261","level":2,"bases":["CTT","TAT","TTC","ATACTT","ACC","TTT"],"guide":["A","T","A","TC","TA","TC","TC","AG"],"rows":8,"base_score":10.0,"par":14.0,"greedy_score":17.9,"tokens":8,"layout":[[3,4,5],[3,4,5],[3,4,5],[0,1,2,3,4,5],[3,4,5],[3,4,5]],"fix_tokens":18},{"id":"pa7934c94","level":2,"bases":["ATCTTT","CTTATA","GCTTTG","GTGTCT","GCCTT","TATCTT"],"guide":["T","A","T","TC","TC","TG","G","TG"],"rows":8,"base_score":20.9,"par":23.9,"greedy_score":26.8,"tokens":7,"layout":[[0,1,2,3,4,5],[0,1,2,3,4,5],[0,1,2,3,4,5],[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4,5]],"fix_tokens":7},{"id":"p4ce1ee11","level":2,"bases":["AAGG","AGAG","AGGG","AAGGG","AAAG","AAAA"],"guide":["A","G","A","G","G","G","A","G"],"rows":8,"base_score":17.9,"par":20.9,"greedy_score":22.9,"tokens":6,"layout":[[0,1,2,3],[0,1,2,3],[0,1,2,3],[0,1,2,3,4],[0,1,2,3],[0,1,2,3]],"fix_tokens":6},{"id":"pe9042df7","level":2,"bases":["GTCAC","GTGAG","CCTTAT","GTCAG","CCTT","GTGAC"],"guide":["GC","C","T","GT","AT","CT","TA","TG"],"rows":8,"base_score":14.9,"par":21.9,"greedy_score":28.700000000000003,"tokens":8,"layout":[[0,2,3,4,5],[0,2,3,4,5],[0,1,2,3,4,5],[0,2,3,4,5],[2,3,4,5],[0,2,3,4,5]],"fix_tokens":9},{"id":"peff3a650","level":2,"bases":["TGA","CTGA","ATG","CCTG","CTG","CTT"],"guide":["C","C","T","T","G","GA","A","A"],"rows":8,"base_score":7.0,"par":12.0,"greedy_score":16.0,"tokens":11,"layout":[[2,4,5],[2,3,4,5],[0,2,5],[0,1,2,5],[0,2,5],[0,2,5]],"fix_tokens":19},{"id":"pdc23656e","level":2,"bases":["GTCG","ATC","GTG","GTTA","TTC","GTC"],"guide":["GA","T","T","C","A","CG","CG","CT"],"rows":8,"base_score":12.9,"par":16.9,"greedy_score":19.9,"tokens":9,"layout":[[0,1,3,5],[0,1,5],[0,1,5],[0,1,2,3],[0,1,5],[0,1,5]],"fix_tokens":17},{"id":"p39e489e9","level":2,"bases":["TTGC","TGCTG","AGCTG","TACCT","GAT","CCTA"],"guide":["T","A","A","C","C","T","A","T"],"rows":8,"base_score":7.0,"par":11.0,"greedy_score":14.0,"tokens":8,"layout":[[0,3,4,5],[0,1,3,4,5],[0,1,3,4,5],[0,1,3,4,5],[3,4,5],[0,3,4,5]],"fix_tokens":13},{"id":"p55b1b62f","level":3,"bases":["CTTCTGAA","CTTCTGGAA","CTTCCGAA","CTGAG","CCTGAAAA","ATACTGAA","CCCTGAA"],"guide":["T","C","CT","CT","CG","TA","GA","AG","AG","A","A","A"],"rows":12,"base_score":29.0,"par":41.0,"greedy_score":52.150000000000006,"tokens":10,"layout":[[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8],[4,5,6,7,8],[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7,8],[2,3,4,5,6,7,8]],"fix_tokens":14},{"id":"p654adf45","level":3,"bases":["ATCTAACTCG","TCTTACTCCG","TCTAACGCG","TCTAACTCG","TCTAACGCG","TCTTACACCG","TCTTAT"],"guide":["TA","CT","TC","TG","A","TA","GC","AT","CT","G","G","T"],"rows":12,"base_score":48.2,"par":56.2,"greedy_score":63.2,"tokens":8,"layout":[[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5]],"fix_tokens":8},{"id":"pec2625e3","level":3,"bases":["GGGGGGGAA","GGAGGGAA","AGGTAAAA","AGGAAAAA","GGGGGGGGAA","CGGAA","GGGAGAGA"],"guide":["G","G","G","A","G","G","G","A","G","A","AT","G"],"rows":12,"base_score":37.05,"par":41.05,"greedy_score":44.1,"tokens":7,"layout":[[0,1,2,3,5,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,8,9],[0,1,2,3,6,7,8,9]],"fix_tokens":17},{"id":"p53853185","level":3,"bases":["TTTTATAT","TTTATTA","TGTCAAAT","TTTTTTA","TATATTT","TTTTTAT","TTTATTAT"],"guide":["A","T","TC","TA","T","TA","TA","TC","AT","T","TA","TA"],"rows":12,"base_score":43.150000000000006,"par":48.150000000000006,"greedy_score":51.2,"tokens":10,"layout":[[1,2,3,5,6,7,8,9],[1,2,3,5,6,7,9],[1,2,3,5,6,7,8,9],[1,2,3,5,6,7,8],[2,3,5,6,7,8,9],[2,3,5,6,7,8,9],[1,2,3,5,6,7,8,9]],"fix_tokens":20},{"id":"p5e2b8262","level":3,"bases":["TGTAT","TGAAC","TATAC","TGTAG","TGGGACAGC","TTGCAT","TGGAC"],"guide":["T","T","GA","GT","AG","A","C","A","G","CG","AG","AT"],"rows":12,"base_score":17.05,"par":28.05,"greedy_score":38.150000000000006,"tokens":12,"layout":[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,9],[1,2,3,4,9]],"fix_tokens":33},{"id":"p974be461","level":3,"bases":["ATTACACTT","TTCTACACTT","CTTCCACTT","TTTAACACTT","TATTACACT","TTCTACACGT","CTTTACACCT"],"guide":["TC","TA","TC","TC","AG","CG","A","CT","TC","T","T","T"],"rows":12,"base_score":60.150000000000006,"par":66.15,"greedy_score":71.30000000000001,"tokens":6,"layout":[[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9]],"fix_tokens":6},{"id":"p928964e0","level":3,"bases":["CTAACCTTAT","TTAACCTT","TTAAGTCAC","TTAAGTAAC","CTAAGCTCAT","GTAAGTCAG","CTAAGTGAA"],"guide":["CT","T","AG","AC","GC","C","T","GT","AT","CT","TA","TG"],"rows":12,"base_score":51.2,"par":58.2,"greedy_score":64.30000000000001,"tokens":9,"layout":[[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9]],"fix_tokens":9},{"id":"pa84715c4","level":3,"bases":["TTATC","TTACCGT","TCATTTT","TTGAATTT","TGATGTT","TGAATTG","TTACTTT"],"guide":["T","TC","G","A","CT","TG","T","A","TG","TG","T","T"],"rows":12,"base_score":32.05,"par":39.05,"greedy_score":45.1,"tokens":14,"layout":[[0,1,3,4,5],[0,1,3,4,5,8,9],[0,1,3,4,5,8,9],[0,1,2,3,4,5,8,9],[0,1,3,4,5,8,9],[0,1,3,4,5,8,9],[0,1,3,4,5,8,9]],"fix_tokens":21},{"id":"p5a6d3889","level":3,"bases":["ACACCATT","ACACCAAGT","ACATTT","AGGCAAGT","GCGACTT","ACAGTT","ACACAAGTT"],"guide":["AG","CG","GA","CT","T","AC","A","GA","TG","T","T","C"],"rows":12,"base_score":39.150000000000006,"par":45.150000000000006,"greedy_score":51.150000000000006,"tokens":10,"layout":[[0,1,2,3,6,7,8,9],[0,1,2,3,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,5,6,7,8],[0,1,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,5,6,7,8,9]],"fix_tokens":19},{"id":"p57d28d52","level":3,"bases":["GTTTCAC","TTTTTAACT","TTTAACCT","TTTTT","TTTCACAT","TTTTAACT","ACTTTTTT"],"guide":["G","T","T","T","CT","AT","CT","AT","C","TC","TA","TC"],"rows":12,"base_score":36.05,"par":44.05,"greedy_score":50.150000000000006,"tokens":9,"layout":[[0,1,2,3,4,5,6],[0,1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9],[4,5,6,7,9],[1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9]],"fix_tokens":17},{"id":"p8c6a9849","level":3,"bases":["CTTTTTTTT","TATTTTTTC","TTTCAATTT","CTCTCT","TTTTTTTTT","ATTACAC","TTTACACTT"],"guide":["TC","TA","TC","C","AT","CT","AT","CT","T","T","T","G"],"rows":12,"base_score":44.1,"par":53.1,"greedy_score":60.2,"tokens":10,"layout":[[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7],[0,1,2,4,5,6,7,8,9]],"fix_tokens":10},{"id":"pba814e8d","level":3,"bases":["TACCGC","CACCGC","GCACCG","CCCAC","CTTTGC","ACCGC","TCCAC"],"guide":["T","C","A","AT","CT","A","G","CA","GA","CG","TC","GA"],"rows":12,"base_score":14.0,"par":22.0,"greedy_score":29.05,"tokens":10,"layout":[[1,3,4,7,8,9],[1,3,4,7,8,9],[1,3,4,7,8,9],[3,4,7,8,9],[1,3,4,7,8,9],[3,4,7,8,9],[3,4,7,8,9]],"fix_tokens":34},{"id":"pd949bab8","level":4,"bases":["CACACTT","CACTT","GACCT","GACTT","GTCAACTT","CACGT","TACAT","TACTT","TACCT"],"guide":["C","A","C","AG","C","TC","A","C","T","TA","TC","AT"],"rows":12,"base_score":28.35,"par":34.35,"greedy_score":39.7,"tokens":11,"layout":[[0,1,2,3,4,5,9],[2,3,4,5,9],[2,3,4,5,9],[2,3,4,5,9],[2,3,4,5,6,7,8,9],[2,3,4,5,9],[2,3,4,5,9],[2,3,4,5,9],[2,3,4,5,9]],"fix_tokens":43},{"id":"pe09dcc22","level":4,"bases":["GCACATT","ACACAT","ACATG","ACACATC","CGCATT","GGACATT","TCACATT","GCACATC","ACACATCTT"],"guide":["GA","CG","AG","C","A","C","C","T","C","TC","GC","C"],"rows":12,"base_score":43.35,"par":48.35,"greedy_score":52.7,"tokens":9,"layout":[[0,1,2,3,4,7,9],[0,1,2,3,4,7],[0,1,2,7,9],[0,1,2,3,4,7,9],[1,2,3,4,7,9],[0,1,2,3,4,7,9],[0,1,2,3,4,7,9],[0,1,2,3,4,7,9],[0,1,2,3,4,5,6,7,9]],"fix_tokens":30},{"id":"pf3145a73","level":4,"bases":["GCCTTGT","TTCTTT","CCCTT","TCCTGTAAA","CCCTTTTGA","GCCTTCTGT","CCCTTCGTGA","CTCTCTCCC","TTTTTCTTT"],"guide":["CT","CT","CT","TC","TC","CT","G","T","G","AT","A","G"],"rows":12,"base_score":58.05,"par":65.05,"greedy_score":71.4,"tokens":9,"layout":[[0,1,2,3,4,5,7],[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4,5,7,8,9],[0,1,2,3,4,5,7,8,9],[0,1,2,3,4,5,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,7,8,9],[0,1,2,3,4,5,7,8,9]],"fix_tokens":9},{"id":"pdf4a347d","level":4,"bases":["ATAAACC","AAAAACT","AAAACT","AAACT","GTAAACT","ATCACTT","AAAAAACT","ATAAACT","AAATTCT"],"guide":["AG","TA","A","AC","A","A","AT","AT","CT","TC","CT","T"],"rows":12,"base_score":48.7,"par":52.7,"greedy_score":55.05,"tokens":8,"layout":[[0,1,3,6,7,8,9],[0,1,3,6,7,8,9],[0,3,6,7,8,9],[3,6,7,8,9],[0,1,3,6,7,8,9],[0,1,3,6,7,8,9],[0,1,3,5,6,7,8,9],[0,1,3,6,7,8,9],[0,1,3,6,7,8,9]],"fix_tokens":32},{"id":"pd0f81faa","level":4,"bases":["CATCT","CCTCT","CTGTC","CAGCT","CTATT","CAGTTCC","CGTCT","CTGTT","CCGCT"],"guide":["C","C","A","G","T","CG","CA","GT","CT","TC","G","C"],"rows":12,"base_score":23.35,"par":27.35,"greedy_score":30.7,"tokens":7,"layout":[[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[1,2,5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9]],"fix_tokens":46},{"id":"p0cde639f","level":4,"bases":["TTTTTT","TTTTTTTT","TTTTAT","TATAT","TATATT","CCTTTT","TGTCAA","TATTT","TTTATA"],"guide":["T","T","A","T","TC","TA","T","TA","TA","TC","AT","T"],"rows":12,"base_score":33.0,"par":43.0,"greedy_score":51.7,"tokens":14,"layout":[[3,4,5,7,8,9],[0,1,2,3,4,5,7,8],[3,4,5,7,8,9],[4,5,7,8,9],[3,4,5,7,8,9],[3,4,5,7,8,9],[3,4,5,7,8,9],[4,5,7,8,9],[3,4,5,7,8,9]],"fix_tokens":38},{"id":"p041e20bd","level":4,"bases":["ACGCAAGT","AGGCAAGT","ACACCATT","ACACCAAGT","ACATTT","ACGCTAAGTT","ACAGTT","GCAACTT","ACACAATTT"],"guide":["AG","CG","GA","CT","T","AC","A","GA","TG","T","T","C"],"rows":12,"base_score":55.05,"par":63.05,"greedy_score":70.05,"tokens":12,"layout":[[0,1,2,3,5,6,7,8],[0,1,2,3,5,6,7,8],[0,1,2,3,6,7,8,9],[0,1,2,3,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,8,9],[0,1,5,6,7,8,9],[0,1,2,3,5,6,7,8,9]],"fix_tokens":20},{"id":"pf7115c72","level":4,"bases":["AAGTA","AAAGTA","TGAGGGGG","ACGTA","GAGAG","AAGTAA","TGAGAGGGG","AATTGTG","GGGGG"],"guide":["AG","AG","GA","TG","A","G","T","G","AG","A","G","A"],"rows":12,"base_score":40.0,"par":45.0,"greedy_score":49.7,"tokens":7,"layout":[[0,1,2,3,8],[0,1,2,3,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,8],[0,1,2,3,8],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8],[0,1,2,3,5,6,8],[0,1,2,3,8]],"fix_tokens":29},{"id":"p61c0b227","level":4,"bases":["CAAGAA","CAGGAA","CAAAA","TAGAA","AAGAA","CAGGAAC","TCAAGAA","CACGA","CAGAA"],"guide":["T","CT","A","G","GA","AG","G","A","A","A","C","CA"],"rows":12,"base_score":24.35,"par":36.35,"greedy_score":48.05,"tokens":13,"layout":[[1,2,4,5,7,9],[1,2,4,5,7,9],[1,2,4,5,7],[1,2,4,5,7],[1,2,4,5,7],[1,2,4,5,7,8,9],[0,1,2,4,5,7,9],[1,2,4,5,7],[1,2,4,5,7]],"fix_tokens":32},{"id":"p287abf25","level":4,"bases":["TACTGAA","CTGAAAA","CTGAG","TTCTGAA","TGCTGAA","TTGAG","TTCTGGAA","CTGTGGAG","CCCTGAA"],"guide":["C","CT","CT","CG","TA","GA","AG","AG","A","A","A","A"],"rows":12,"base_score":33.0,"par":49.0,"greedy_score":63.4,"tokens":12,"layout":[[1,2,3,4,5,6,7],[1,2,3,4,5,6,7],[3,4,5,6,7],[1,2,3,4,5,6,7],[1,2,3,4,5,6,7],[3,4,5,6,7],[1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7]],"fix_tokens":17},{"id":"p0c98260a","level":4,"bases":["TTTTGT","TTCTGTGG","TTGTGTCA","GTCTGTGG","TTCTCTTG","TTCTT","TTCTGGGG","TTCTGGCG","TTTTGTCG"],"guide":["TG","T","TC","T","GC","TG","G","A","CG","GA","T","A"],"rows":12,"base_score":59.05,"par":64.05,"greedy_score":67.4,"tokens":10,"layout":[[0,1,2,3,4,5],[0,1,2,3,4,5,8,9],[0,1,2,3,4,5,8,9],[0,1,2,3,4,5,8,9],[0,1,2,3,4,5,8,9],[0,1,2,3,4],[0,1,2,3,4,5,8,9],[0,1,2,3,4,5,8,9],[0,1,2,3,4,5,8,9]],"fix_tokens":17},{"id":"p6fd84ae3","level":4,"bases":["TTGTGA","TTGTGAAC","TTCTGTA","CTCCGA","CTCTGA","TTCTGCT","TTCTG","TCTGA","TTCTA"],"guide":["TG","TC","CG","T","G","C","T","A","A","C","G","A"],"rows":12,"base_score":41.35,"par":45.35,"greedy_score":48.7,"tokens":7,"layout":[[0,1,2,3,4,7],[0,1,2,3,4,7,8,9],[0,1,2,3,4,6,7],[0,1,2,3,4,7],[0,1,2,3,4,7],[0,1,2,3,4,5,6],[0,1,2,3,7],[1,2,3,4,7],[0,1,2,3,7]],"fix_tokens":21},{"id":"p8426787f","level":5,"bases":["CCAAGAC","CCACCGC","CACACCCC","CCAGAGC","CCACTTC","CCAGGAC","CCATCCC","CCACCAA","CCATGCC","CCACCCC","CCAACTC"],"guide":["C","A","C","A","AC","CG","AT","A","G","CG","C","CT"],"rows":12,"base_score":31.65,"par":49.65,"greedy_score":67.6,"tokens":17,"layout":[[0,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,2,3,4,5,6,7],[0,2,3,4,5,6,9],[0,2,3,4,5,6,9],[0,2,3,4,5,6,9]],"fix_tokens":33},{"id":"p1cf08f20","level":5,"bases":["TTTTTTTT","TCCAATTT","TTTTTTC","CATTTTTT","TTTTTTCA","TACACT","TTTTTTCT","TTAAA","CCAATTTT","TTTTTTCAC","TACACTTTG"],"guide":["TC","C","AT","CT","AT","CT","T","T","T","G","A","A"],"rows":12,"base_score":58.65,"par":68.65,"greedy_score":77.3,"tokens":13,"layout":[[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7],[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7,8],[0,2,3,4,5,6],[0,2,3,4,5,6,7,8],[0,2,3,4,5],[0,2,3,4,5,6,7,8],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9]],"fix_tokens":14},{"id":"p05cb4cb4","level":5,"bases":["AACCT","AAACTCT","ACTTAA","ACTCT","AAACT","AACTT","TTCTT","AACTCTT","AACTCTTT","ACTTT","AACTC"],"guide":["A","A","AT","AT","CT","TC","CT","T","T","T","TC","TC"],"rows":12,"base_score":46.0,"par":50.0,"greedy_score":53.65,"tokens":10,"layout":[[2,3,4,5,6],[1,2,3,4,5,6,8],[2,3,4,5,6,8],[2,3,4,5,6],[2,3,4,5,6],[2,3,4,5,6],[2,3,4,5,6],[2,3,4,5,6,8,9],[2,3,4,5,6,7,8,9],[2,3,4,5,6],[2,3,4,5,6]],"fix_tokens":27},{"id":"p01e1c1c5","level":5,"bases":["ACCTCAT","ACTTTTT","ACCTTAT","GCTTTT","ACATCGT","GCCTCAT","ACATTTT","ACCTTTT","GCTTTCC","ACTTAAA","ACTTTGC"],"guide":["AG","C","TC","A","C","T","TA","TC","AT","CT","TC","GA"],"rows":12,"base_score":49.3,"par":56.3,"greedy_score":63.3,"tokens":13,"layout":[[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9]],"fix_tokens":37},{"id":"pe54be22b","level":5,"bases":["AACACA","AACGGACA","AACACACAC","AACGCACA","AACACACAA","AACACACAT","TACACA","GACACA","AGCGCA","AACACACCT","ACCACA"],"guide":["A","AC","T","CT","GA","CG","AG","C","A","C","C","T"],"rows":12,"base_score":22.0,"par":54.0,"greedy_score":85.25,"tokens":16,"layout":[[0,1,3,4,5,6],[0,1,3,4,5,6,7,8],[0,1,3,4,5,6,7,8,9],[0,1,3,4,5,6,7,8],[0,1,3,4,5,6,7,8,9],[0,1,3,4,5,6,7,8,9],[3,4,5,6,7,8],[3,4,5,6,7,8],[0,1,5,6,7,8],[0,1,3,4,5,6,7,8,9],[0,1,3,4,5,6]],"fix_tokens":20},{"id":"p4a073253","level":5,"bases":["GGCCC","GGTTTTC","GTTTTC","AGGCC","TTTTCT","AACCA","GCAGCCC","GTTTTT","CCTCC","GGGCC","CTCTCT"],"guide":["G","G","T","T","T","G","T","CT","CT","CT","TC","TC"],"rows":12,"base_score":23.0,"par":27.0,"greedy_score":31.0,"tokens":8,"layout":[[0,5,7,8,9],[0,1,2,3,7,8,9],[0,2,3,7,8,9],[0,5,7,8,9],[2,3,5,7,8,9],[0,5,7,8,9],[0,2,3,5,7,8,9],[0,2,3,7,8,9],[0,5,7,8,9],[0,5,7,8,9],[2,3,5,7,8,9]],"fix_tokens":50},{"id":"pdfb982c6","level":5,"bases":["TTTTTTT","CCTTTTTTT","TATTTA","CTCTTG","CTTTTTTT","TTTTTA","TTTTTTATT","CTAAAAAAA","TTTTAAAGT","CTTTTTAATC","TTTTTAACA"],"guide":["C","TC","TA","TC","TC","TA","AT","A","TC","CT","T","T"],"rows":12,"base_score":69.0,"par":79.0,"greedy_score":87.6,"tokens":12,"layout":[[1,2,3,4,5,6,7],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6],[1,2,3,4,5,6],[1,3,4,5,6,7,8,9],[1,2,3,4,5,6],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9]],"fix_tokens":14},{"id":"p110b1011","level":5,"bases":["CCTCTTATCC","CTTCTAACG","CATCTTATCC","CTATCTAACT","CGTCTCATGG","CGTCTGATAA","CATCTAAC","CTTCTTATCA","CGTCTTACAC","GATCTTATGA","CGTCTTATTT"],"guide":["CG","GA","TA","CT","TC","TG","A","TA","GC","AT","CT","G"],"rows":12,"base_score":98.25,"par":103.25,"greedy_score":108.25,"tokens":9,"layout":[[0,1,2,3,4,5,6,7,8,9],[0,1,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9]],"fix_tokens":9},{"id":"p6039f314","level":5,"bases":["CGCCGCTG","CGCCTCTA","CGCTCTG","CGCCTCTG","CGCCCATC","CGCGGCTG","CGCCACTG","TTCCCCCTG","CGCCGTTG","CGCCTCCT","CGCTCCTG"],"guide":["CT","GT","C","CT","C","CT","CT","T","G","GA","TG","G"],"rows":12,"base_score":74.95,"par":80.95,"greedy_score":86.6,"tokens":13,"layout":[[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9],[0,1,2,3,5,6,7,9]],"fix_tokens":25},{"id":"pf67efcba","level":5,"bases":["ATCTT","CTTTG","CTATCTTT","GCTTTG","TTGGTA","CTATCTT","ATTTTT","TACCTATCTT","GCTGCCTTG","TATCTT","ACCTGTCTT"],"guide":["A","A","C","C","T","A","T","TC","TC","TG","G","TG"],"rows":12,"base_score":29.0,"par":39.0,"greedy_score":47.65,"tokens":13,"layout":[[5,6,7,8,9],[5,6,7,8,9],[2,3,4,5,6,7,8,9],[4,5,6,7,8,9],[4,5,6,7,8,9],[2,3,5,6,7,8,9],[4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9]],"fix_tokens":36},{"id":"pea7534e3","level":5,"bases":["TTAAA","GTTAG","ATACTA","TCTTA","ATTGA","TTTTAG","TTCTTA","CCAGA","ACTAG","TTTTT","TCTAG"],"guide":["A","T","T","T","A","TG","CT","TA","AT","GA","AT","TA"],"rows":12,"base_score":27.0,"par":34.0,"greedy_score":40.0,"tokens":12,"layout":[[5,6,7,8,9],[5,6,7,8,9],[0,1,5,6,7,8],[5,6,7,8,9],[5,6,7,8,9],[3,5,6,7,8,9],[3,5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9],[5,6,7,8,9]],"fix_tokens":54},{"id":"pc0e808b7","level":5,"bases":["GTGGAAGA","TAGAGCGA","GTTGAGCGA","GTAATAGAG","ATAGAGAG","TTAGAGGGA","GCAGACGGA","GTTGT","GTTGAATGA","GTAATAGAA","GTAGAGGTG"],"guide":["G","TC","AT","GA","AT","G","GA","TC","G","A","T","GC"],"rows":12,"base_score":64.65,"par":76.65,"greedy_score":86.95,"tokens":11,"layout":[[0,1,2,3,4,6,8,9],[1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,5,6,7,8]],"fix_tokens":14},{"id":"pba161450","level":6,"bases":["GTGAGGGG","ATGAGTGG","CTGAGTGG","GTGAGTAG","GTGAGTGG","CTGAGCG","TTGAGTAG","TTGTGTGG","GTGTGTAG","TTGAGTGG","GGGAGTAG","GTGGGTGG","GTGGGTAG","GTGCGGGG","TTGCGTGCGG"],"guide":["GC","TG","G","AC","G","TG","GA","C","G","G","CA","A"],"rows":12,"base_score":107.0,"par":114.0,"greedy_score":120.0,"tokens":16,"layout":[[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,7,8,9]],"fix_tokens":29},{"id":"p2ddde76e","level":6,"bases":["TCTAACTTA","TCTAAT","TCTAA","TCCAAT","TATAA","TCTACT","CTTAAT","TCTAAA","TATAAT","TGTAAG","TATCT","TCTAAG","TCTGAT","TCTAAGT","TTTAAC"],"guide":["TC","CT","TC","AG","AC","G","TC","T","T","A","A","A"],"rows":12,"base_score":79.5,"par":86.5,"greedy_score":92.75,"tokens":13,"layout":[[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,6],[0,1,2,3,4],[0,1,2,3,4,6],[0,1,2,3,4],[0,1,2,3,4,6],[0,1,2,3,4,6],[0,1,2,3,4,6],[0,1,2,3,4,6],[0,1,2,3,4,6],[0,1,2,3,4],[0,1,2,3,4,6],[0,1,2,3,4,6],[0,1,2,3,4,5,6],[0,1,2,3,4,6]],"fix_tokens":14},{"id":"p46e125e8","level":6,"bases":["TGCCATCC","TGCCACCG","TGCACACCC","TACCAAGA","TGCCACCC","TGCCAAGA","TGCCACTT","TGCCATCA","TGCCACCA","TGCCAGGA","TGCCAGAA","TGCCATGC","TGCCAGAG","TGCGCAAGC","TGCCAACT"],"guide":["T","GA","C","A","C","A","AC","CG","AT","A","G","CG"],"rows":12,"base_score":76.75,"par":100.75,"greedy_score":123.5,"tokens":20,"layout":[[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[0,1,2,4,5,6,7,8]],"fix_tokens":20},{"id":"p6ad4e991","level":6,"bases":["ACTAGAAATT","ATAGAAATT","TTAAAATTTT","GTTAGAAATT","CCAGATTT","TCTTAAT","TACTTC","CTAGATTT","TTTAGATG","ATTGATTT","TCTTAAT","ACTGAAACG","TTCAGATA","TCTAGAACC","TCTAGATT"],"guide":["TG","CT","TA","AT","GA","AT","TA","TA","T","T","T","G"],"rows":12,"base_score":104.0,"par":112.0,"greedy_score":118.75,"tokens":10,"layout":[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6],[0,1,2,3,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7]],"fix_tokens":10},{"id":"p0c87eea5","level":6,"bases":["TTCTTT","ACTCTT","ACTCT","AACTC","CTCTTAAT","AACCTT","ACTTAAC","AAACTC","AAACT","AACTTT","AACTCTT","ACTTTT","TTCTCT","AACCTC","AACTCTT"],"guide":["A","AT","AT","CT","TC","CT","T","T","T","TC","TC","TA"],"rows":12,"base_score":73.25,"par":80.25,"greedy_score":85.5,"tokens":12,"layout":[[1,2,3,4,5,9],[1,2,3,4,5,9],[1,3,4,5,9],[1,2,3,4,5],[1,2,3,4,5,7,8,9],[1,2,3,4,5,9],[1,2,3,4,5,7,9],[1,2,3,4,5,9],[1,2,3,5,9],[1,2,3,4,5,9],[1,2,3,4,5,8,9],[1,2,3,4,5,9],[1,2,3,4,5,9],[1,2,3,4,5,9],[1,2,3,4,5,7,9]],"fix_tokens":57},{"id":"p5e5b71a3","level":6,"bases":["TATATG","GGATACCGAG","GATATG","TACATG","TATACG","TAGATG","TGACACCAAA","GTACAGCGAG","GGACAGCGAG","CACACG","AACAGG","TACACG","CATACG","AGACACCAAA","GACAAG"],"guide":["GT","AG","A","C","A","G","CG","AG","AT","GA","CT","CG"],"rows":12,"base_score":72.0,"par":85.0,"greedy_score":96.5,"tokens":17,"layout":[[0,1,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,6,7,8,9]],"fix_tokens":43},{"id":"p4298e116","level":6,"bases":["TGCTCTTT","TGCTGTTT","TGATATAT","TGCGTTCT","TGTTCTCT","TGAAGGGTGT","TACTGTTT","TGGATTCT","TACTGTGT","TGCGGTCT","TGCGGTTT","TGTTT","TGATGTTT","TGTCGTCT","TGGTGTCT"],"guide":["T","GA","CG","A","G","TG","GC","T","TC","T","TG","G"],"rows":12,"base_score":91.5,"par":96.5,"greedy_score":99.75,"tokens":9,"layout":[[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,5,6,7,8,9]],"fix_tokens":34},{"id":"pe2fecd8d","level":6,"bases":["AAGAAG","AAGAAGG","AAAAAC","AGGGGG","GGTTGA","TGAAG","GGTTAG","GGTAAGG","GGCGCG","GGGGGA","GGCGGG","GTTTCC","GGTAGAGG","TTTGAG","GGTTAGG"],"guide":["GA","GA","TG","T","A","G","A","GA","G","G","T","T"],"rows":12,"base_score":58.0,"par":65.0,"greedy_score":71.0,"tokens":10,"layout":[[0,1,2,4,7,8],[0,1,2,4,7,8,9],[0,1,2,4,7,8],[0,1,2,4,7,8],[0,1,2,4,7,8],[0,1,2,7,8],[0,1,2,4,7,8],[0,1,2,4,6,7,8],[0,1,2,4,7,8],[0,1,2,4,7,8],[0,1,2,4,7,8],[0,1,2,4,7,8],[0,1,2,4,5,6,7,8],[0,1,2,4,7,8],[0,1,2,3,4,7,8]],"fix_tokens":45},{"id":"p65f46a45","level":6,"bases":["GTTTCACACT","GTTTCAC","AAATT","ACTTTTT","TCACAT","TTTTAACC","CTTTTTT","TTTTAACT","TTTTT","TTTCACAT","TTTTTTAC","TTTTTAACT","CTCTC","CACTTTTTT","TTTTTTTT"],"guide":["G","T","T","T","CT","AT","CT","AT","C","TC","TA","TC"],"rows":12,"base_score":74.0,"par":83.0,"greedy_score":91.0,"tokens":11,"layout":[[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6],[4,5,6,7,9],[1,2,3,4,5,6,7],[3,4,5,6,7,9],[1,2,3,4,5,6,7,9],[2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9],[4,5,6,7,9],[1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[1,2,3,4,5,6,7,9]],"fix_tokens":38},{"id":"pfcd30383","level":6,"bases":["CGAGAG","TAAGTA","TTGAGGGG","GAAAGTA","TGGAC","TTGAGAGGGG","TGACC","AAAGTA","TACGTA","CGGGGGGG","TTGAGGGGG","TGGTGG","ATTGTA","CGACCC","GGGGG"],"guide":["TC","AG","AG","GA","TG","A","G","T","G","AG","A","G"],"rows":12,"base_score":70.0,"par":73.0,"greedy_score":76.0,"tokens":8,"layout":[[0,1,2,3,4,9],[0,1,2,3,4,9],[0,1,2,3,4,7,8,9],[0,1,2,3,4,7,9],[0,1,2,3,4],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4],[0,1,2,3,4,9],[0,1,2,3,4,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,8,9],[0,1,2,3,4,9],[0,1,2,3,4,9],[0,1,2,3,4,9],[1,2,3,4,9]],"fix_tokens":44},{"id":"p44b324b6","level":7,"bases":["GCCTGCCT","GCATCCCT","GCATGCCT","GCAACGGCC","GCATGGCCT","GCATGC","GCATGCAT","GCTTACAT","GCACG","GCATGCGC","GCATGCCA","GCAAGCC","GTACGCAT","GCATGCC","GCATGC","GCATACCC","GCATG"],"guide":["GA","CT","AC","TC","G","GC","G","C","C","T","G","T"],"rows":12,"base_score":105.1,"par":111.1,"greedy_score":117.1,"tokens":14,"layout":[[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,6,7,8,9],[0,1,2,3,5,6,7,8,9],[0,1,2,3,5,8],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8],[0,1,2,3,4,5],[0,1,2,3,5,7,8,9],[0,1,2,3,5]],"fix_tokens":33},{"id":"p75c5b223","level":7,"bases":["TTCCCTCG","TTCGCTCC","TTCACTCG","TTCCAGCC","TCCACGCC","TACCCTCC","TTCACCCG","TTCTAACC","TTCCACCGC","TTCGCCCG","TGCTGGCC","TTCTAGCC","TGCCCGCC","TTCGCC","TCCACCCC","TACCCACC","TTCCCCCC"],"guide":["TG","TA","C","CT","CA","CT","CG","CG","A","C","T","T"],"rows":12,"base_score":120.1,"par":125.1,"greedy_score":128.65,"tokens":9,"layout":[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7]],"fix_tokens":10},{"id":"p908fb935","level":7,"bases":["TGTCCC","CGTCCCCGAA","GGTCTCCA","TGTCTCCA","GGTTCCC","CGTCCCCT","TGTCCCCA","AGTCTCCA","TGTCCCCG","CGTCCCCG","GGTCTCCC","GTCCCT","CGTCC","GTCCCCT","GGTCCCCA","GGTCTCCT","AGTCCCCC"],"guide":["TG","G","TC","C","CT","C","CG","G","A","AT","CG","AC"],"rows":12,"base_score":114.1,"par":119.1,"greedy_score":123.65,"tokens":11,"layout":[[0,1,2,3,4,5],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[1,2,4,5,6,9],[0,1,2,3,4],[1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9]],"fix_tokens":35},{"id":"paee533bb","level":7,"bases":["TAATCTCTA","AATCTCTG","TAATCTTTA","AATCTCTA","GAATGTTTA","TAATTCCTG","TCATCTCTA","TAATATCTA","AAATCTTTA","TAATCTCTG","GAATCTTTA","TAATCTTTG","AATCTCTT","TCTATTTC","TAGTCTTTA","TAACCTCTA","CAATTTCTC"],"guide":["TC","G","AC","AG","TC","CT","TC","CT","T","AC","AG","A"],"rows":12,"base_score":93.1,"par":124.1,"greedy_score":153.75,"tokens":27,"layout":[[0,2,3,4,5,6,7,8,9],[2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[2,3,4,5,6,7,8,9],[2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9],[0,2,3,4,5,6,7,8,9]],"fix_tokens":27},{"id":"p5371d744","level":7,"bases":["GGATGGT","AGTTGGT","GGGGGAA","GAAGAAA","GGATGGG","GATTGGT","GGATTGGT","GCGCGGG","CAAAAAT","GGGCGGC","CCGACC","GGGGGAT","AGGGGGA","GAGTTTT","GGAATGGT","GGAGATGGT","GAAGTG"],"guide":["G","GA","A","G","A","T","TG","GA","GA","TA","GT","GA"],"rows":12,"base_score":59.0,"par":71.0,"greedy_score":83.0,"tokens":19,"layout":[[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,5,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,4,6,7,8,9],[0,1,2,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[0,1,6,7,8,9]],"fix_tokens":52},{"id":"p780b12f8","level":7,"bases":["TCGCCAC","TCGTTTC","TCGATTC","TCGCCCC","TCGCCTC","TCGCCAAT","TCGCCA","TCGAATC","CCGATC","CCCGCG","TGCCACG","TCCCCAC","CCGCCAT","TCAAATC","TCGCGATCC","TCGCCAT","TCACCT"],"guide":["TC","CG","GA","CA","G","A","CT","AT","A","C","T","T"],"rows":12,"base_score":88.1,"par":93.1,"greedy_score":98.1,"tokens":11,"layout":[[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7],[0,1,2,3,6,7,9],[0,1,2,3,6,7],[0,1,2,3,6,7],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,6,7,9],[0,1,2,3,6,7]],"fix_tokens":47},{"id":"pd8034fe4","level":7,"bases":["ATTGGAGCA","ACTGGAGTG","GTTGTAG","ACTGGAC","GGTTGGAGTT","GCTGGAGCC","ACTGTAT","ACTGC","AATGTAT","ACTGGAGTA","GCCTCTGATT","GTTGGAGTC","AATGGAC","GCTGTAT","ACCGGTGGC","AGTGGAC","CCTGGAGGT"],"guide":["G","AC","CT","TC","GC","GT","AT","G","GT","TG","TC","GA"],"rows":12,"base_score":68.55,"par":98.55,"greedy_score":128.1,"tokens":25,"layout":[[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,9],[1,2,3,4,5,6,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,9],[1,2,3,4,5],[1,2,3,4,5,6,9],[1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,9],[1,2,3,4,5,6,9],[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6,9],[1,2,3,4,5,6,7,8,9]],"fix_tokens":32},{"id":"p60a3e54a","level":7,"bases":["TTTTTTTT","TATATT","TCATT","TTATTCT","TCTTTTT","TAATTCTCA","ATTTTTTT","TATTTTT","ATATGTCT","TTATAATTT","TTTTATTT","TTGTTTT","TATATT","TTTTTATT","TTTTTTAT","TTATTTT","TTATTTTT"],"guide":["TA","TC","AT","T","TA","TA","TC","TC","T","T","T","CT"],"rows":12,"base_score":116.55,"par":122.55,"greedy_score":127.65,"tokens":9,"layout":[[0,1,2,3,4,5,6,7],[0,3,4,5,6,7],[0,1,5,6,7],[0,1,3,4,5,6,7],[0,1,3,4,5,6,7],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7],[0,1,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7],[0,1,2,4,5,6,7],[0,1,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,3,4,5,6,7],[0,1,2,3,4,5,6,7]],"fix_tokens":17},{"id":"p1928f933","level":7,"bases":["TTTTTTC","TTTTCTC","AATTTCTC","ATTTTCT","ATATTCT","GTCTTCC","TTTCTCA","ATTTCTC","TCTCAATT","TTCTCA","TATTTTC","TTTTT","TTTTAATTC","ATTTTCC","TTTTTTTCT","TTATTTT","ATTCTC"],"guide":["TA","TA","TC","TC","T","T","T","CT","TC","CT","AT","AT"],"rows":12,"base_score":97.55,"par":102.55,"greedy_score":106.1,"tokens":10,"layout":[[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,7,9],[0,1,2,3,7,8,9],[0,1,2,3,4],[0,1,2,3,4,5,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,4,5,6,7,8],[0,1,2,3,7,8,9],[1,2,3,7,8,9]],"fix_tokens":46},{"id":"p645f8ca0","level":7,"bases":["TTTTCTTT","TTCTTT","TTTTTCT","ACCATCCT","GCCCCT","TTCTTTT","CCTCTCTC","CTCTCTCT","GCCCCGCC","CCTTTCCT","GCCCTTTT","GCCCACT","ATCTCTCT","AGCCTTGT","GCCCACC","CTCCTGTA","GGCCTTCT"],"guide":["G","T","CT","CT","CT","TC","TC","CT","G","T","G","AT"],"rows":12,"base_score":102.55,"par":109.55,"greedy_score":115.65,"tokens":13,"layout":[[0,1,2,3,4,5,6,7],[2,3,4,5,6,7],[2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,9],[0,2,3,4,5,6,7],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7],[0,2,3,4,5,6,7,9],[0,2,3,4,5,6,7,9]],"fix_tokens":35},{"id":"pcb68837b","level":8,"bases":["TATAATTT","CTTTTT","TTTATA","ATTTTT","TATTTT","AATTCTCA","TATATTTT","TATTTTC","TGTTTT","ATATT","ATATT","TATTTTTT","TATATTT","AATATTT","TATAATT","TATGTCT","TATTTT","TTATATT","TTTTTTT"],"guide":["TC","AT","T","TA","TA","TC","TC","T","T","T","CT","TC"],"rows":12,"base_score":114.0,"par":121.0,"greedy_score":127.55000000000001,"tokens":9,"layout":[[0,1,2,3,4,5,6,8],[0,2,3,4,5,6],[0,1,2,3,4,5],[0,2,3,4,5,6],[0,1,3,4,5,6],[0,1,2,3,4,5,6,8],[0,1,2,3,4,5,6,8],[0,1,2,3,4,5,6],[0,1,3,4,5,6],[0,3,4,5,6],[2,3,4,5,6],[0,1,3,4,5,6,7,8],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,2,3,4,5,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6]],"fix_tokens":16},{"id":"pd222e3d7","level":8,"bases":["TGTGCTC","AGTCCCC","GGTCCTC","GGTCGCC","GGTGCCC","GGTCCGA","GTTCCCC","GGTCGCCA","GGTCCCC","TGTCCGA","TATCCTC","GATCCGC","GGTCCGC","GATCCGG","AGTCCGA","GGTCCAA","CGTTAACCTC","CGTTAACCCC","TGTCCAC"],"guide":["GT","GA","T","T","C","A","CG","CG","CT","CA","CT","C"],"rows":12,"base_score":96.85,"par":107.85,"greedy_score":118.7,"tokens":18,"layout":[[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,4,7,8,9],[0,1,2,6,7,8,9],[0,1,2,4,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,4,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,6,7,8,9],[0,1,2,4,7,8,9],[0,1,2,4,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,6,7,8,9]],"fix_tokens":53},{"id":"p32f2ddfb","level":8,"bases":["CTTTGG","GGGGGG","TAGTGAGA","TAGTGAAGA","TGGGGGG","TTTTGG","TTGGGGG","TTAAGA","TAGTGG","TAGGGAGA","TGCCCAGC","TAATGAGA","TAGTGAGAA","AGTGAGA","TGGAGATA","TGGTGAGA","TTACCTGC","TGGTTT","TAGTTGG"],"guide":["TG","AT","GA","TG","GT","A","A","G","A","AG","G","T"],"rows":12,"base_score":89.0,"par":100.0,"greedy_score":111.0,"tokens":16,"layout":[[0,1,2,3,4,9],[0,1,2,3,4,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,7,9],[0,1,2,3,4,9],[0,1,2,3,4,7,9],[0,1,2,3,4,9],[0,1,2,3,4,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,8,9],[1,2,3,4,6,7,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,6,7,9],[0,1,2,3,4,9],[0,1,2,3,4,7,9]],"fix_tokens":55},{"id":"pe4cf6891","level":8,"bases":["TTCTTTAC","CTCAC","TTCGC","TTCAC","TTCCA","CTTAC","CTTCAC","TTCTTCAC","CTCGCTAC","TCTTTTAC","TTTTTTAC","CCCAC","CGCAC","TTTAC","TTTCTTAC","CTCTTTAC","CAGTCTTCAC","CGAGC","CTCGC"],"guide":["CT","A","T","C","T","T","TC","CT","AG","CA","CT","AC"],"rows":12,"base_score":55.85,"par":73.85,"greedy_score":90.85,"tokens":25,"layout":[[0,2,3,4,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,2,6,7,8,9],[0,2,3,4,6,7,8,9],[0,2,3,4,6,7,8,9],[0,2,3,4,6,7,8,9],[0,2,3,4,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9],[0,2,3,4,6,7,8,9],[0,2,3,4,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,6,7,8,9],[0,6,7,8,9]],"fix_tokens":71},{"id":"pd47b61cf","level":8,"bases":["AATATTT","ATTTTTT","ATTTTT","TTATAT","TTTTTTT","ATTATTT","TATAT","TTATTTT","TTTATAT","TTTTAT","ATTTTT","TTATAT","ATATTTT","TTTTTTAT","AAACTGT","TTTAAT","ATTTTTAT","TTTCC","CTATTT"],"guide":["AT","TC","TA","TA","T","TA","TC","T","A","T","T","T"],"rows":12,"base_score":112.85,"par":117.85,"greedy_score":122.7,"tokens":11,"layout":[[0,1,2,3,5,6,7],[0,1,2,3,5,6,7],[0,1,2,3,5,6],[0,1,2,3,5,6],[0,1,2,3,5,6,7],[0,1,2,3,5,6,7],[0,1,2,5,6],[0,1,2,3,5,6,7],[0,1,2,3,4,5,6],[0,1,2,3,5,6],[1,2,3,5,6,7],[1,2,3,5,6,7],[0,1,2,3,5,6,7],[0,1,2,3,5,6,8,9],[0,1,2,3,5,6,7],[0,1,2,3,5,6],[0,1,2,3,5,6,8,9],[2,3,5,6,7],[1,2,3,5,6,7]],"fix_tokens":29},{"id":"p31b4a00f","level":8,"bases":["GTAGAT","GCATAT","AAACCACAGT","AAACTACAGT","AAACCAC","GAGCGACAG","GTATAT","GGACAA","GTACAT","GAGCTATAGG","GCACAC","GTAAAT","GAGCCAAGAG","GAGCGAAGAG","GTATAG","GAGCGACATG","GAGCCATAGG","GCATAC","GAACAG"],"guide":["GA","AT","AG","CG","G","A","C","A","AG","GT","GA","T"],"rows":12,"base_score":110.7,"par":119.7,"greedy_score":127.55000000000001,"tokens":15,"layout":[[0,1,2,3,8,9],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6,7,8],[0,1,2,3,8,9],[0,1,2,3,8,9],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,8,9],[0,1,2,3,8,9]],"fix_tokens":43},{"id":"p0ae8e318","level":8,"bases":["ATCGCCA","GTCGCCA","GTCGCCAA","ATCGCCC","ATCACCT","ATCACCC","GCCCGCG","GTCGCA","GTCGTTT","GTCGATT","ACCGCCA","GTCGCCC","GTGCCAC","GTCGAAT","ATCGCCT","GTCAAAT","GTCGCGA","ATCGAAT","ACCGATC"],"guide":["GA","TC","CG","GA","CA","G","A","CT","AT","A","C","T"],"rows":12,"base_score":105.55000000000001,"par":116.55000000000001,"greedy_score":126.55000000000001,"tokens":19,"layout":[[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8,9],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8],[0,1,2,3,4,5,6],[0,1,2,3,4,7,8],[0,1,2,3,4,7,8]],"fix_tokens":40},{"id":"p1b7f657d","level":8,"bases":["CACTTGG","CACGTTT","TACCTTA","GACTTCA","ACATTT","GTCAACTTCA","GACCTCA","ACCTTT","GCTTT","ACTTTT","CGCTTTC","TACATCG","GGCCTCA","TACTTGG","TACTTTG","GACTTCT","TACATCA","CGCTTACG","CACTTTA"],"guide":["C","AG","C","TC","A","C","T","TA","TC","AT","CT","TC"],"rows":12,"base_score":64.0,"par":79.0,"greedy_score":93.85,"tokens":22,"layout":[[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[1,2,3,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,7,8,9],[1,2,3,7,8,9],[1,2,7,8,9],[1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,7,8,9]],"fix_tokens":61},{"id":"pd04dd3ec","level":8,"bases":["CCACCGTTGG","CGACCGTTTA","AAATCGAGGT","CCACCGTTAT","CGACCGCTGT","CTATCGGT","CCACCGTTAC","CAACCGTTGT","CAACCGTCT","CAACCGTTAT","CGACCGTTAT","CAACCGCCTT","CGACCGTTC","CAACCGCTTT","CGACCGCTAT","CCACCGCTGT","CAACCGTCTA","CAACCGTTCG","CGACCGTCGC"],"guide":["CA","GA","A","C","C","G","TC","CT","GT","CA","CG","T"],"rows":12,"base_score":168.4,"par":175.4,"greedy_score":181.4,"tokens":15,"layout":[[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9]],"fix_tokens":15},{"id":"p6a3f9598","level":8,"bases":["CGTCCCCA","AGTCCCCA","TGTCCCCT","AGTCCCCC","TGTCCCCG","CGTCCCCT","CGTCCCCG","GGTCTCCA","GGTCTCCT","TGTCCCCA","AGTCTCCA","AGTCCCCT","GTCCCT","GGTTCCC","CGTCCCCC","GGTCTCC","TGTCTCCA","TGTCCCCC","TGCCTCGC"],"guide":["TG","G","TC","C","CT","C","CG","G","A","AT","CG","AC"],"rows":12,"base_score":128.7,"par":136.7,"greedy_score":144.25,"tokens":11,"layout":[[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[1,2,4,5,6,9],[0,1,2,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9],[0,1,2,3,4,5,6,9]],"fix_tokens":42},{"id":"pb72243e1","level":9,"bases":["TCAAAAA","TCAAAA","TTCACTC","TCAAA","CCAAATA","CTCAAA","CTCAAAA","TCTTAAA","AAAATG","TCAAAAAA","CCAAGC","TCAAAA","CCAAAAA","TCTCAAA","TTCACTA","TCAAAAAAA","CAAAGTA","CAAAATA","TCAAATG"],"guide":["TC","CT","AT","AT","A","A","AC","A","TA","AG","TC","CT"],"rows":12,"base_score":106.0,"par":110.0,"greedy_score":112.85,"tokens":8,"layout":[[0,1,2,3,6,8,9],[0,1,2,3,6,9],[0,1,2,3,6,8,9],[0,1,2,3,6],[0,1,2,3,6,8,9],[0,1,2,3,6,9],[0,1,2,3,6,8,9],[0,1,2,3,6,8,9],[1,2,3,6,8,9],[0,1,2,3,4,6,8,9],[0,1,2,3,8,9],[0,1,3,6,8,9],[0,1,2,3,6,8,9],[0,1,2,3,6,8,9],[0,1,2,3,6,8,9],[0,1,2,3,4,5,6,8,9],[0,1,2,3,6,8,9],[0,1,2,3,6,8,9],[0,1,2,3,6,8,9]],"fix_tokens":61},{"id":"pb866fb43","level":9,"bases":["CTCGCATCA","TTCCAATCG","TGAATGA","ATGAATCA","GTGAATCG","GTGATTCT","TTCGAATCG","CTCGAATCA","CTGAAT","TTGAATGA","CCAATTC","TTCATCG","TTGAATCA","GTGCATCA","GTGAATCT","CTCGCATGA","TTCCAGTCG","GTCCAATCG","GTGAATTA"],"guide":["GT","T","C","GC","AC","AG","T","CT","A","AG","TG","C"],"rows":12,"base_score":88.0,"par":117.0,"greedy_score":144.7,"tokens":24,"layout":[[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,3,4,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,3,4,5,6],[0,1,3,4,5,6,7,9],[0,1,4,5,6,7,9],[0,1,2,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7,9],[0,1,3,4,5,6,7,9]],"fix_tokens":36},{"id":"p202641f6","level":9,"bases":["TTTTTTA","TTTATTA","TTTTTA","TTTATC","TATATT","TATATTT","CCTTTTT","TTTTT","TATTTTTT","TTTTTA","TTTATAA","TTTTATA","TTTTTTT","TTTTTTTTT","TATATT","TTTATAT","TTTATA","CCTTT","TATTT"],"guide":["T","A","T","TC","TA","T","TA","TA","TC","AT","T","TA"],"rows":12,"base_score":99.7,"par":111.7,"greedy_score":123.7,"tokens":17,"layout":[[2,3,4,6,7,8,9],[2,3,4,6,7,8,9],[3,4,6,7,8,9],[2,3,4,6,7,8],[2,3,4,6,7,8],[3,4,5,6,7,8,9],[2,3,4,6,7,8,9],[4,6,7,8,9],[0,1,3,4,6,7,8,9],[2,3,4,6,7,8],[2,3,4,6,7,8,9],[2,3,4,6,7,8,9],[2,3,4,6,7,8,9],[0,1,2,3,4,6,7,8,9],[3,4,6,7,8,9],[2,3,4,6,7,8,9],[2,3,4,6,7,8],[2,3,4,6,7],[3,4,7,8,9]],"fix_tokens":63},{"id":"pf9a1bd76","level":9,"bases":["TTAAGTG","TTCATGTG","TTGATGTG","TTAATTTG","TTAATATG","ATAAGTG","CTAATTTG","TTAATGTG","TTAAATG","TTAGATG","CTCATGT","CTCATGTG","TTCATTTG","CTCTCGTG","TTCTCGTG","TTTATGTG","TTAAGATGTG","CTCTCCTG","TTAGGGTG"],"guide":["TC","T","AC","AG","G","T","T","GT","T","GC","TC","A"],"rows":12,"base_score":114.85,"par":119.85,"greedy_score":123.7,"tokens":9,"layout":[[0,1,2,3,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,7,8,9],[0,1,2,3,5,7,8],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,5,7,8,9],[0,1,2,3,5,7,8,9]],"fix_tokens":43},{"id":"p29e80152","level":9,"bases":["ATCCGCC","GTCGCCAC","GTCCCC","GTGCCCA","GTCCGAC","GTCGCCC","GTCCGAT","GTCCCCT","TTCCCCC","ATCCGGT","GTTAACCCCT","GTGCCCG","GTCCCCA","GTCCACA","GTCCGCA","ATCCGCT","GTCCAAT","GTGCTCA","GTCCTCC"],"guide":["GA","T","T","C","A","CG","CG","CT","CA","CT","C","TA"],"rows":12,"base_score":86.85,"par":100.85,"greedy_score":114.85,"tokens":23,"layout":[[0,1,5,6,7,8,9],[0,1,3,5,6,7,8,9],[0,1,5,6,7,8],[0,1,5,6,7,8,9],[0,1,3,6,7,8,9],[0,1,5,6,7,8,9],[0,1,3,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9],[0,1,3,6,7,8,9],[0,1,5,6,7,8,9],[0,1,5,6,7,8,9]],"fix_tokens":56},{"id":"p5a3ff0f7","level":9,"bases":["TGGTT","TCTGTCCAT","TCTATCCAT","TTTCGTCGT","TTTCG","TTCTATC","ATTGTAG","TATTCT","TCTATCC","CGAAA","TTTTA","TCTTCGTT","CTGTG","TCTATCCATA","CTTCC","TCTATCCATG","TTTTATC","TCTATC","TCTATA"],"guide":["TC","TC","T","A","T","C","C","A","A","T","A","C"],"rows":12,"base_score":83.0,"par":90.0,"greedy_score":97.0,"tokens":14,"layout":[[0,1,2,3,4],[0,1,2,3,4,5,6,8,9],[0,1,2,3,4,5,6,8,9],[0,1,2,3,4,5,6,8,9],[0,1,2,3,4],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5],[0,1,2,3,4,5,6],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4,5,6,9],[0,1,2,3,4],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6],[0,1,2,3,5,6],[0,1,2,3,4,5]],"fix_tokens":14},{"id":"p1cc65c72","level":9,"bases":["ATACTGTT","ATGGTGTC","ATACTGTG","ATGGTGTT","TGGGGTC","ATGTTCTC","ATGATGTT","ATGCTGTC","ATGTCGTC","ATGATATA","ATGCTATT","TGGATTC","ATGTTGTT","ATGCTC","CTGCGTTC","ATGAAGGGTG","ATGGTATA","ATGTAGTC","ATGCGGTT"],"guide":["A","T","GA","CG","A","G","TG","GC","T","TC","T","TG"],"rows":12,"base_score":103.85,"par":112.85,"greedy_score":121.7,"tokens":11,"layout":[[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7],[0,1,2,3,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9],[0,1,2,3,6,7,8,9]],"fix_tokens":41},{"id":"pdb3fa6f4","level":9,"bases":["CTTGTAGTG","TCTGTAAGG","ATAGTGG","GGGGGGG","GGGGGG","ACGCTGCT","GGTTTTG","CTTATA","GTAGTTGGG","TCTGTAGTG","CTGTTAAG","GCTGCTTTG","TGGTATTG","TAGTGA","CTTGTA","TTTGTGGTG","TTTTG","GGGGGGGG","TTGGTAGTT"],"guide":["TC","TC","TG","G","TG","AT","GA","TG","GT","A","A","G"],"rows":12,"base_score":111.0,"par":116.0,"greedy_score":120.85,"tokens":10,"layout":[[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6],[2,3,4,5,6,7,8],[3,4,5,6,7,8],[1,2,3,4,5,6,7,8],[2,3,4,5,6,7,8],[0,1,2,3,4,5],[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7,8],[4,5,6,7,8,9],[0,1,2,3,4,5],[0,1,2,3,4,5,6,7,8],[4,5,6,7,8],[1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8]],"fix_tokens":22},{"id":"p06828119","level":9,"bases":["TTAATTCT","TTAATTCTT","AAAGATCA","TTTAGATC","AAAGATTG","TTAAAATT","ATAGACTT","AAAGATCAAT","TTTAGTTA","AAAGACTT","AAAGATA","AAAGATG","AAAGATCAT","AAAGATAT","AAAAATTG","TTTAGACC","GTAGATTTT","CTTCAT","TTAGATCT"],"guide":["TA","TA","AT","GA","AT","TA","CT","TG","A","T","T","T"],"rows":12,"base_score":138.7,"par":142.7,"greedy_score":145.7,"tokens":9,"layout":[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6],[0,1,2,3,4,6,7],[0,1,2,3,4,5,6,7,9],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,9],[0,1,4,5,6,7],[0,1,2,3,4,5,6,7]],"fix_tokens":9},{"id":"pe8e9293f","level":9,"bases":["AAGTTAGTT","AAGTGAGTT","AAGTGACTT","AAGTCACAT","AAGTAACTT","AAGTGACTG","AAGTAAGTT","AAGTAAAT","AAGTGATTT","ACGCTCATAT","AAGTCAGTT","AAGTGAATT","AAGTTAAAT","AAGTTAATT","AACCTTAC","ACGTGAATT","ACGTGCAT","TAGTGACTT","AACCTTATAT"],"guide":["AG","AC","GC","C","T","GT","AT","CT","TA","TG","AG","A"],"rows":12,"base_score":116.7,"par":140.7,"greedy_score":163.55,"tokens":21,"layout":[[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,4,5,6,7,8,9],[0,1,2,4,5,6,7,8,9],[0,1,2,4,5,6,7,8],[0,1,2,4,5,6,7,8,9],[0,1,2,3,4,5,6,7,8,9]],"fix_tokens":22}];
+if (typeof module !== "undefined") module.exports = window.PUZZLES;
+</script>
+<script>
+/* Game rules for the puzzle board. Same arithmetic as pdp/puzzle.py (Board), checked by
+   web/test_engine.js against scores computed in Python.
+
+   A puzzle has n sequences (pz.bases, strings) standing upright on a grid of pz.rows rows.
+   Row 0 is the bottom. pos[s][i] is the row of base i of sequence s; rows strictly increase
+   with i. pz.guide[r] holds the one or two letters that score on row r.
+   A row where every sequence has a scoring base is worth n * 1.15, otherwise one point per
+   scoring base. A gap is an empty row below a base; each gap costs one token. */
+(function (root) {
+  "use strict";
+  var BONUS = 1.15;
+
+  function start(pz) {
+    return pz.bases.map(function (seq) {
+      var p = [];
+      for (var i = 0; i < seq.length; i++) p.push(i);
+      return p;
+    });
+  }
+
+  function copy(pos) {
+    return pos.map(function (p) { return p.slice(); });
+  }
+
+  /* Scoring bases per row. */
+  function rowCounts(pz, pos) {
+    var rc = [];
+    for (var r = 0; r < pz.rows; r++) rc.push(0);
+    for (var s = 0; s < pos.length; s++) {
+      for (var i = 0; i < pos[s].length; i++) {
+        var r2 = pos[s][i];
+        if (pz.guide[r2].indexOf(pz.bases[s][i]) >= 0) rc[r2] += 1;
+      }
+    }
+    return rc;
+  }
+
+  function fullRow(pz) {
+    return Math.round(pz.bases.length * BONUS * 100) / 100;
+  }
+
+  function score(pz, pos) {
+    var rc = rowCounts(pz, pos), n = pz.bases.length, full = fullRow(pz), total = 0;
+    for (var r = 0; r < rc.length; r++) total += rc[r] === n ? full : rc[r];
+    return total;
+  }
+
+  function gaps(pos) {
+    var g = 0;
+    for (var s = 0; s < pos.length; s++) {
+      var p = pos[s];
+      if (p.length) g += p[p.length - 1] - (p.length - 1);
+    }
+    return g;
+  }
+
+  /* Index of the base of sequence s on row r, or -1. */
+  function baseAt(pos, s, r) {
+    return pos[s].indexOf(r);
+  }
+
+  /* Insert a gap under base i of sequence s: that base and every base above it move up one row. */
+  function canInsert(pz, pos, s, i) {
+    var p = pos[s];
+    return i >= 0 && i < p.length && p[p.length - 1] < pz.rows - 1 && gaps(pos) < pz.tokens;
+  }
+
+  function insert(pz, pos, s, i) {
+    if (!canInsert(pz, pos, s, i)) return false;
+    for (var k = i; k < pos[s].length; k++) pos[s][k] += 1;
+    return true;
+  }
+
+  /* The base that sits above the empty row r of sequence s, or -1 if r is not a gap. */
+  function gapOwner(pos, s, r) {
+    var p = pos[s];
+    if (p.indexOf(r) >= 0) return -1;
+    for (var i = 0; i < p.length; i++) if (p[i] > r) return i;
+    return -1;
+  }
+
+  /* Remove the gap on row r of sequence s: every base above it moves down one row. */
+  function remove(pz, pos, s, r) {
+    var i = gapOwner(pos, s, r);
+    if (i < 0) return false;
+    for (var k = i; k < pos[s].length; k++) pos[s][k] -= 1;
+    return true;
+  }
+
+  function valid(pz, pos) {
+    if (pos.length !== pz.bases.length) return false;
+    for (var s = 0; s < pos.length; s++) {
+      var p = pos[s];
+      if (p.length !== pz.bases[s].length) return false;
+      for (var i = 0; i < p.length; i++) {
+        if (p[i] < 0 || p[i] >= pz.rows) return false;
+        if (i > 0 && p[i] <= p[i - 1]) return false;
+      }
+    }
+    return true;
+  }
+
+  /* 0 below par, 1 at par, 2 halfway to the computer's own solution, 3 at or above it. */
+  function stars(pz, sc) {
+    var eps = 1e-6;
+    if (sc + eps < pz.par) return 0;
+    if (sc + eps >= pz.greedy_score) return 3;
+    if (sc + eps >= (pz.par + pz.greedy_score) / 2) return 2;
+    return 1;
+  }
+
+  var api = { start: start, copy: copy, rowCounts: rowCounts, fullRow: fullRow, score: score, gaps: gaps,
+              baseAt: baseAt, canInsert: canInsert, insert: insert, gapOwner: gapOwner, remove: remove,
+              valid: valid, stars: stars };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PDP = api;
+})(typeof window !== "undefined" ? window : this);
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var STRINGS = {
+    en: {
+      title: "Plant Disease Puzzle",
+      tagline: "Line up DNA from plant pathogens.",
+      intro: "Each column is a short piece of DNA from a microbe that makes plants sick. Slide the letters up so that more of them sit on a row that asks for that letter.",
+      test_note: "This is a test version. We are finding out whether people's solutions can improve on a computer's.",
+      share_note_on: "Your solutions are shared to a public open dataset.",
+      share_note_off: "Nothing leaves this device unless you export it.",
+      consent_title: "Share your solutions?",
+      consent_1: "If you say yes, each puzzle you finish or skip is sent to a public dataset on Hugging Face. Anyone can download it and use it under the Open Database License.",
+      consent_2: "It holds your moves, score, time taken, language, rule set and a random code made up for this device. It has no name, email or location.",
+      consent_3: "You can play either way, and you can change your mind on the home screen.",
+      consent_yes: "Share and play",
+      consent_no: "Play without sharing",
+      sharing: "Share solutions",
+      share_on: "On",
+      share_off: "Off",
+      share_status: "{s} sent, {w} waiting",
+      dataset_link: "See the dataset",
+      how_1: "Each row asks for one or two letters, shown on the left.",
+      how_2: "Tap a letter to push it, and everything above it, up one row. Each push uses a token.",
+      how_3: "Tap a token to take it back. Reach the target score to submit.",
+      about: "Made by Copyleft Cultivars, a nonprofit that builds open-source AI tools and data for agriculture and botany. The puzzle method follows Borderlands Science (McGill University and partners). The DNA comes from public sequence records. Some puzzles are checks with a known answer, which is how we measure whether the method works.",
+      export_help: "Copy your solutions and send them to the person who shared this game with you.",
+      export_help_on: "Sharing is on, so your solutions are sent for you. You can also copy them here.",
+      play: "Play",
+      how_btn: "How to play",
+      how_title: "How to play",
+      got_it: "Got it",
+      language: "Language",
+      lang_en: "English",
+      lang_es: "Español",
+      progress: "{n} of {total} solved",
+      export_btn: "Export solutions",
+      export_title: "Export solutions",
+      about_title: "About",
+      puzzle_label: "Puzzle {n}",
+      level_label: "Level {l}",
+      skipped_tag: "skipped earlier",
+      score_label: "Score",
+      par_label: "Par",
+      computer_label: "Computer",
+      tokens_left: "Tokens left: {n}",
+      undo: "Undo",
+      reset: "Reset",
+      skip: "Skip",
+      submit: "Submit",
+      home: "Home",
+      result_title: "Puzzle submitted",
+      result_stars: "{n} of 3 stars",
+      result_score: "Score {s}",
+      result_par: "Par {p}",
+      result_tokens: "Tokens used: {u} of {t}",
+      next: "Next puzzle",
+      done_title: "All done",
+      done_text: "You have gone through every puzzle. Open the export to copy your solutions.",
+      no_puzzles: "There are no puzzles to show.",
+      copy: "Copy",
+      copied: "Copied",
+      copy_failed: "Could not copy automatically. The text is selected: copy it by hand.",
+      clear: "Clear my solutions",
+      clear_ask: "Delete every saved solution on this device? This cannot be undone.",
+      clear_yes: "Yes, delete",
+      cancel: "Cancel",
+      cleared: "Solutions cleared.",
+      back: "Back",
+      dash: "–",
+      aria_board: "Puzzle board",
+      aria_guide: "Row {r}: accepts {g}",
+      aria_guide_none: "Row {r}: accepts nothing",
+      aria_tokens: "{n} tokens left",
+      aria_score: "Score {s} of par {p}",
+      aria_lang: "Language",
+      rules: "Rules",
+      rules_stock: "From scratch",
+      rules_fixup: "Fix-up",
+      rules_stock_note: "You start with every letter at the bottom.",
+      rules_fixup_note: "You start from the way a computer lined the letters up, and change what looks wrong.",
+      how_fix_0: "The board starts the way a computer lined the letters up.",
+      how_fix_3: "Tap a token to take it back. Submit when you cannot make it better. You can submit it unchanged.",
+      start_label: "Start",
+      result_start: "Start {p}",
+      aria_score_fix: "Score {s}, {p} at the start",
+      aria_rules: "Rules"
+    },
+    es: {
+      title: "Rompecabezas de Enfermedades de Plantas",
+      tagline: "Alinea ADN de patógenos de plantas.",
+      intro: "Cada columna es un fragmento corto de ADN de un microbio que enferma a las plantas. Sube las letras para que más de ellas queden en una fila que pide esa letra.",
+      test_note: "Esta es una versión de prueba. Queremos saber si las soluciones de las personas pueden mejorar las de una computadora.",
+      share_note_on: "Tus soluciones se comparten en un conjunto de datos público y abierto.",
+      share_note_off: "Nada sale de este dispositivo a menos que lo exportes.",
+      consent_title: "¿Compartir tus soluciones?",
+      consent_1: "Si dices que sí, cada rompecabezas que termines u omitas se envía a un conjunto de datos público en Hugging Face. Cualquier persona puede descargarlo y usarlo bajo la Open Database License.",
+      consent_2: "Incluye tus movimientos, puntaje, tiempo, idioma, reglas y un código al azar creado para este dispositivo. No incluye nombre, correo ni ubicación.",
+      consent_3: "Puedes jugar de las dos formas y cambiar de opinión en la pantalla de inicio.",
+      consent_yes: "Compartir y jugar",
+      consent_no: "Jugar sin compartir",
+      sharing: "Compartir soluciones",
+      share_on: "Sí",
+      share_off: "No",
+      share_status: "{s} enviadas, {w} en espera",
+      dataset_link: "Ver el conjunto de datos",
+      how_1: "Cada fila pide una o dos letras, que aparecen a la izquierda.",
+      how_2: "Toca una letra para subirla una fila, junto con todo lo que tiene encima. Cada movimiento usa una ficha.",
+      how_3: "Toca una ficha para recuperarla. Alcanza el puntaje meta para enviar.",
+      about: "Hecho por Copyleft Cultivars, una organización sin fines de lucro que crea herramientas y datos de IA de código abierto para la agricultura y la botánica. El método del rompecabezas sigue a Borderlands Science (Universidad McGill y colaboradores). El ADN proviene de registros públicos de secuencias. Algunos rompecabezas son controles con respuesta conocida. Así medimos si el método funciona.",
+      export_help: "Copia tus soluciones y envíalas a la persona que compartió este juego contigo.",
+      export_help_on: "Compartir está activado, así que tus soluciones se envían solas. También puedes copiarlas aquí.",
+      play: "Jugar",
+      how_btn: "Cómo jugar",
+      how_title: "Cómo jugar",
+      got_it: "Entendido",
+      language: "Idioma",
+      lang_en: "English",
+      lang_es: "Español",
+      progress: "{n} de {total} resueltos",
+      export_btn: "Exportar soluciones",
+      export_title: "Exportar soluciones",
+      about_title: "Acerca de",
+      puzzle_label: "Rompecabezas {n}",
+      level_label: "Nivel {l}",
+      skipped_tag: "omitido antes",
+      score_label: "Puntaje",
+      par_label: "Meta",
+      computer_label: "Computadora",
+      tokens_left: "Fichas restantes: {n}",
+      undo: "Deshacer",
+      reset: "Reiniciar",
+      skip: "Omitir",
+      submit: "Enviar",
+      home: "Inicio",
+      result_title: "Rompecabezas enviado",
+      result_stars: "{n} de 3 estrellas",
+      result_score: "Puntaje {s}",
+      result_par: "Meta {p}",
+      result_tokens: "Fichas usadas: {u} de {t}",
+      next: "Siguiente rompecabezas",
+      done_title: "Todo listo",
+      done_text: "Ya pasaste por todos los rompecabezas. Abre la exportación para copiar tus soluciones.",
+      no_puzzles: "No hay rompecabezas para mostrar.",
+      copy: "Copiar",
+      copied: "Copiado",
+      copy_failed: "No se pudo copiar automáticamente. El texto está seleccionado: cópialo a mano.",
+      clear: "Borrar mis soluciones",
+      clear_ask: "¿Borrar todas las soluciones guardadas en este dispositivo? No se puede deshacer.",
+      clear_yes: "Sí, borrar",
+      cancel: "Cancelar",
+      cleared: "Soluciones borradas.",
+      back: "Volver",
+      dash: "–",
+      aria_board: "Tablero del rompecabezas",
+      aria_guide: "Fila {r}: acepta {g}",
+      aria_guide_none: "Fila {r}: no acepta nada",
+      aria_tokens: "{n} fichas restantes",
+      aria_score: "Puntaje {s} de la meta {p}",
+      aria_lang: "Idioma",
+      rules: "Reglas",
+      rules_stock: "Desde cero",
+      rules_fixup: "Corregir",
+      rules_stock_note: "Empiezas con todas las letras abajo.",
+      rules_fixup_note: "Empiezas con las letras como las alineó una computadora y cambias lo que se vea mal.",
+      how_fix_0: "El tablero empieza con las letras como las alineó una computadora.",
+      how_fix_3: "Toca una ficha para recuperarla. Envía cuando ya no puedas mejorarlo. Puedes enviarlo sin cambios.",
+      start_label: "Al inicio",
+      result_start: "Al inicio {p}",
+      aria_score_fix: "Puntaje {s}, {p} al inicio",
+      aria_rules: "Reglas"
+    }
+  };
+
+  var MAX_DOTS = 12;
+  var LOG_KEY = "pdp_log_v1";
+  var DEVICE_KEY = "pdp_device_v1";
+  var LANG_KEY = "pdp_lang_v1";
+  var ARM_KEY = "pdp_arm_v1";
+  var SHARE_KEY = "pdp_share_v1";     // "yes" or "no"; unset until the player chooses
+  var OUTBOX_KEY = "pdp_outbox_v1";   // records waiting to be sent
+  var SEQ_KEY = "pdp_seq_v1";
+  var SENT_KEY = "pdp_sent_v1";
+  /* Where shared solutions go. The page holds no token. It posts each batch as the one answer of a
+     Google Form; a scheduled job (sync/ in the public play repo) reads the form's responses,
+     checks every record and writes the valid ones to the public dataset. With FORM_URL or
+     FORM_ENTRY empty, sharing is off entirely and the page never touches the network.
+     window.PDP_SHARE = {url, entry}, set before this script, overrides both (used by the tests). */
+  var FORM_URL = "";     // https://docs.google.com/forms/d/e/<form id>/formResponse
+  var FORM_ENTRY = "";   // entry.<number> of the form's one paragraph question
+  var SHARE = (window.PDP_SHARE && typeof window.PDP_SHARE === "object") ? window.PDP_SHARE : { url: FORM_URL, entry: FORM_ENTRY };
+  var SHARE_READY = !!(SHARE.url && SHARE.entry);
+  var DATASET_URL = "https://huggingface.co/datasets/CopyleftCultivars/plant-disease-puzzle-solutions";
+  var OUTBOX_MAX = 2000;
+  var BATCH = 10;
+  var PDPE = window.PDP;
+  var puzzles = Array.isArray(window.PUZZLES) ? window.PUZZLES : [];
+
+  /* ---------- storage with in-memory fallback ---------- */
+  var mem = {};
+  function sget(k) {
+    try {
+      var v = window.localStorage.getItem(k);
+      if (v !== null && v !== undefined) return v;
+    } catch (e) { /* blocked */ }
+    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+  }
+  function sset(k, v) {
+    try {
+      window.localStorage.setItem(k, v);
+      delete mem[k];
+    } catch (e) { mem[k] = v; }
+  }
+  function sdel(k) {
+    try { window.localStorage.removeItem(k); } catch (e) { /* blocked */ }
+    delete mem[k];
+  }
+
+  function getLog() {
+    var raw = sget(LOG_KEY);
+    if (!raw) return [];
+    try {
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function setLog(a) { sset(LOG_KEY, JSON.stringify(a)); }
+
+  function deviceId() {
+    var d = sget(DEVICE_KEY);
+    if (d && /^[0-9a-f]{8}$/.test(d)) return d;
+    var s = "";
+    try {
+      var b = new Uint8Array(4);
+      window.crypto.getRandomValues(b);
+      for (var i = 0; i < 4; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    } catch (e) {
+      s = "";
+      for (var j = 0; j < 8; j++) s += Math.floor(Math.random() * 16).toString(16);
+    }
+    sset(DEVICE_KEY, s);
+    return s;
+  }
+
+  /* ---------- sharing ----------
+     Each record gets an id (device code + a counter) so the dataset can drop repeats: a send that
+     reached the relay but whose answer was lost is sent again. */
+  var SESSION = (function () {
+    var s = "";
+    try {
+      var b = new Uint8Array(4);
+      window.crypto.getRandomValues(b);
+      for (var i = 0; i < 4; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    } catch (e) {
+      for (var j = 0; j < 8; j++) s += Math.floor(Math.random() * 16).toString(16);
+    }
+    return s;
+  })();
+  function nextRid() {
+    var n = parseInt(sget(SEQ_KEY) || "0", 10);
+    if (!(n >= 0)) n = 0;
+    n += 1;
+    sset(SEQ_KEY, String(n));
+    return deviceId() + "-" + n;
+  }
+  function sharingOn() { return SHARE_READY && sget(SHARE_KEY) === "yes"; }
+  function getOutbox() {
+    try {
+      var a = JSON.parse(sget(OUTBOX_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function setOutbox(a) { sset(OUTBOX_KEY, JSON.stringify(a.slice(-OUTBOX_MAX))); }
+  function sentCount() { var n = parseInt(sget(SENT_KEY) || "0", 10); return n >= 0 ? n : 0; }
+  function setShare(on) {
+    sset(SHARE_KEY, on ? "yes" : "no");
+    retryMs = 5000;
+    if (!on) sdel(OUTBOX_KEY);      // records made before the change stay on the device only
+    else flushSoon(500);
+  }
+  var inflight = false, retryMs = 5000, flushTimer = null;
+  function flushSoon(ms) {
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, ms);
+  }
+  function showShareStatus() {
+    var el = document.querySelector(".sharestatus");
+    if (el) el.textContent = t("share_status", { s: sentCount(), w: getOutbox().length });
+  }
+  function flush() {
+    if (!sharingOn() || inflight) return;
+    var box = getOutbox();
+    if (!box.length) return;
+    var batch = box.slice(0, BATCH);
+    var ids = {};
+    batch.forEach(function (r) { ids[r.rid] = true; });
+    var payload = JSON.stringify({ version: 3, device: deviceId(), session: SESSION, records: batch });
+    function settle(drop, ok) {
+      inflight = false;
+      if (drop) {
+        setOutbox(getOutbox().filter(function (r) { return !ids[r.rid]; }));
+        if (ok) sset(SENT_KEY, String(sentCount() + batch.length));
+        retryMs = 5000;
+        showShareStatus();
+        if (getOutbox().length) flushSoon(200);
+      } else {
+        flushSoon(retryMs);
+        retryMs = Math.min(retryMs * 2, 300000);
+      }
+    }
+    inflight = true;
+    try {
+      // Google Forms gives no readable answer to another site ("no-cors"), so a send counts as done
+      // when the request goes out, and is retried only when the network fails.
+      var form = new URLSearchParams();
+      form.append(SHARE.entry, payload);
+      window.fetch(SHARE.url, { method: "POST", mode: "no-cors", body: form, keepalive: true })
+        .then(function () { settle(true, true); }, function () { settle(false); });
+    } catch (e) { settle(false); }
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("online", function () { flushSoon(200); });
+
+  /* ---------- rule set ----------
+     "stock": every letter starts at the bottom, the token budget is the builder's, par gates submit.
+     "fixup": the board starts from the computer's layout, the budget has room for that layout plus
+     three, and anything can be submitted. A device gets one at random the first time; a bare
+     #stock or #fixup in the address, or the control on the home screen, changes it. Every saved
+     record carries the rule set it was played under. */
+  var arm = "stock";
+  (function initArm() {
+    var hash = "";
+    try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (e) { /* ignore */ }
+    var saved = sget(ARM_KEY);
+    if (hash === "stock" || hash === "fixup") arm = hash;
+    else if (saved === "stock" || saved === "fixup") arm = saved;
+    else arm = Math.random() < 0.5 ? "stock" : "fixup";
+    sset(ARM_KEY, arm);
+  })();
+  function setArm(a) {
+    arm = a;
+    sset(ARM_KEY, a);
+    G = null;
+    lastResult = null;
+    render();
+  }
+  function fixable(pz) { return Array.isArray(pz.layout) && typeof pz.fix_tokens === "number"; }
+  /* The puzzle as the current rule set plays it. */
+  function armed(pz) {
+    if (arm !== "fixup" || !fixable(pz)) return { pz: pz, arm: "stock", startPos: PDPE.start(pz) };
+    var view = {};
+    Object.keys(pz).forEach(function (k) { view[k] = pz[k]; });
+    view.tokens = pz.fix_tokens;
+    return { pz: view, arm: "fixup", startPos: PDPE.copy(pz.layout) };
+  }
+
+  /* ---------- language ---------- */
+  var lang = "en";
+  (function initLang() {
+    var saved = sget(LANG_KEY);
+    if (saved === "en" || saved === "es") { lang = saved; return; }
+    var nl = (navigator.language || "").toLowerCase();
+    lang = nl.indexOf("es") === 0 ? "es" : "en";
+  })();
+  document.documentElement.lang = lang;
+
+  function t(key, vars) {
+    var s = (STRINGS[lang] && STRINGS[lang][key]);
+    if (s === undefined) s = STRINGS.en[key];
+    if (s === undefined) s = key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(String(vars[k])); });
+    }
+    return s;
+  }
+  function setLang(l) {
+    lang = l;
+    sset(LANG_KEY, l);
+    document.documentElement.lang = l;
+    render();
+  }
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, cls, kids) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (kids !== undefined && kids !== null) {
+      (Array.isArray(kids) ? kids : [kids]).forEach(function (k) {
+        if (k === null || k === undefined) return;
+        el.appendChild(typeof k === "string" ? document.createTextNode(k) : k);
+      });
+    }
+    return el;
+  }
+  function btn(label, cls, onclick) {
+    var b = h("button", cls || "", label);
+    b.type = "button";
+    if (onclick) b.addEventListener("click", onclick);
+    return b;
+  }
+  function svgFrom(markup) {
+    var box = document.createElement("span");
+    box.innerHTML = markup; // static markup, no user data
+    return box.firstChild;
+  }
+  var STAR_PTS = "12,2 15.1,8.6 22.3,9.4 17,14.3 18.5,21.4 12,17.8 5.5,21.4 7,14.3 1.7,9.4 8.9,8.6";
+  function starsEl(n, big) {
+    var wrap = h("span", "stars" + (big ? " big" : ""));
+    wrap.setAttribute("role", "img");
+    wrap.setAttribute("aria-label", t("result_stars", { n: n }));
+    for (var i = 0; i < 3; i++) {
+      wrap.appendChild(svgFrom('<svg viewBox="0 0 24 24" aria-hidden="true"' + (i < n ? ' class="on"' : "") +
+        '><polygon points="' + STAR_PTS + '"/></svg>'));
+    }
+    return wrap;
+  }
+  function homeIcon() {
+    return svgFrom('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>');
+  }
+  function fmt(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+
+  /* ---------- progress ---------- */
+  function sets() {
+    var solved = {}, skipped = {};
+    getLog().forEach(function (r) {
+      if (r.action === "submit") solved[r.id] = true;
+      else if (r.action === "skip") skipped[r.id] = true;
+    });
+    Object.keys(solved).forEach(function (id) { delete skipped[id]; });
+    return { solved: solved, skipped: skipped };
+  }
+  function solvedCount() {
+    var s = sets();
+    return puzzles.filter(function (p) { return s.solved[p.id]; }).length;
+  }
+  /* Next puzzle by array order: fresh ones first, then skipped ones again. */
+  function pickNext(excludeId) {
+    var s = sets();
+    var fresh = puzzles.filter(function (p) { return !s.solved[p.id] && !s.skipped[p.id] && p.id !== excludeId; });
+    if (fresh.length) return { pz: fresh[0], again: false };
+    var again = puzzles.filter(function (p) { return s.skipped[p.id] && !s.solved[p.id] && p.id !== excludeId; });
+    if (again.length) return { pz: again[0], again: true };
+    return null;
+  }
+
+  /* ---------- game state ---------- */
+  var G = null; // current puzzle session
+  var screen = "home";
+  var ui = null; // refs for the live puzzle screen
+  var lastResult = null;
+
+  function newSession(pz, again) {
+    var a = armed(pz);
+    G = {
+      pz: a.pz,
+      src: pz,
+      arm: a.arm,
+      again: again,
+      pos: PDPE.copy(a.startPos),
+      startPos: a.startPos,
+      startScore: PDPE.score(a.pz, a.startPos),
+      history: [],
+      moves: 0,
+      undos: 0,
+      resets: 0,
+      t0: Date.now()
+    };
+  }
+  function tokensLeft() { return G.pz.tokens - PDPE.gaps(G.pos); }
+  function curScore() { return PDPE.score(G.pz, G.pos); }
+  function atStart() { return JSON.stringify(G.pos) === JSON.stringify(G.startPos); }
+
+  function addRecord(action) {
+    var sc = Math.round(curScore() * 100) / 100;
+    var rec = {
+      rid: nextRid(),
+      id: G.pz.id,
+      arm: G.arm,
+      action: action,
+      pos: PDPE.copy(G.pos),
+      score: sc,
+      gaps: PDPE.gaps(G.pos),
+      moves: G.moves,
+      undos: G.undos,
+      resets: G.resets,
+      seconds: Math.round((Date.now() - G.t0) / 100) / 10,
+      lang: lang,
+      t: new Date().toISOString()
+    };
+    var log = getLog();
+    log.push(rec);
+    setLog(log);
+    if (sharingOn()) {
+      var box = getOutbox();
+      box.push(rec);
+      setOutbox(box);
+      flushSoon(1500);
+    }
+    return rec;
+  }
+
+  /* ---------- board component ---------- */
+  function makeBoard(pz, o) {
+    var n = pz.bases.length, rows = pz.rows;
+    var root = h("div", "board" + (o.isStatic ? " static" : ""));
+    root.style.setProperty("--n", n);
+    root.style.setProperty("--rows", rows);
+    var guidecol = h("div", "guidecol");
+    var field = h("div", "field");
+    var cellsLayer = h("div", "cells");
+    var tilesLayer = h("div", "tiles");
+    field.appendChild(cellsLayer);
+    field.appendChild(tilesLayer);
+    root.appendChild(guidecol);
+    root.appendChild(field);
+    var scroll = h("div", "board-scroll", root);
+    scroll.setAttribute("role", "group");
+    scroll.setAttribute("aria-label", t("aria_board"));
+
+    var growEls = [], cellEls = [], tileEls = [];
+    for (var r = 0; r < rows; r++) { growEls.push(null); cellEls.push([]); }
+
+    // DOM order is top row first, so row 0 ends up at the bottom.
+    for (var rr = rows - 1; rr >= 0; rr--) {
+      var g = pz.guide[rr] || "";
+      var grow = h("div", "grow");
+      grow.setAttribute("aria-label", g ? t("aria_guide", { r: rr + 1, g: g.split("").join(", ") }) : t("aria_guide_none", { r: rr + 1 }));
+      if (g) {
+        g.split("").forEach(function (ch) { grow.appendChild(h("span", "chip nt-" + ch, ch)); });
+      } else {
+        grow.appendChild(h("span", "dash", t("dash")));
+      }
+      guidecol.appendChild(grow);
+      growEls[rr] = grow;
+      for (var s = 0; s < n; s++) {
+        var c = h("div", "cell");
+        c.dataset.s = String(s);
+        c.dataset.r = String(rr);
+        cellsLayer.appendChild(c);
+        cellEls[rr][s] = c;
+      }
+    }
+    for (var s2 = 0; s2 < n; s2++) {
+      tileEls.push([]);
+      for (var i = 0; i < pz.bases[s2].length; i++) {
+        var letter = pz.bases[s2][i];
+        var tile = h("div", "tile nt-" + letter + "-wrap");
+        tile.className = "tile";
+        tile.style.setProperty("--x", s2);
+        var face = h("span", "face nt-" + letter, letter);
+        tile.appendChild(face);
+        tilesLayer.appendChild(tile);
+        tileEls[s2].push(tile);
+      }
+    }
+
+    function setCell(px) { root.style.setProperty("--cell", px + "px"); }
+    setCell(o.cell || 32);
+
+    function update(pos) {
+      var rc = PDPE.rowCounts(pz, pos);
+      for (var r2 = 0; r2 < rows; r2++) {
+        var done = rc[r2] === n;
+        growEls[r2].classList.toggle("done", done);
+        growEls[r2].style.setProperty("--p", String(rc[r2] / n));
+        for (var s3 = 0; s3 < n; s3++) {
+          var el = cellEls[r2][s3];
+          el.classList.toggle("done", done);
+          el.classList.toggle("gap", PDPE.gapOwner(pos, s3, r2) >= 0);
+        }
+      }
+      for (var s4 = 0; s4 < n; s4++) {
+        for (var i2 = 0; i2 < pos[s4].length; i2++) {
+          var row = pos[s4][i2];
+          var tl = tileEls[s4][i2];
+          tl.style.setProperty("--y", rows - 1 - row);
+          tl.classList.toggle("lit", (pz.guide[row] || "").indexOf(pz.bases[s4][i2]) >= 0);
+        }
+      }
+    }
+    function shake(s) {
+      var nodes = [];
+      for (var r3 = 0; r3 < rows; r3++) nodes.push(cellEls[r3][s]);
+      tileEls[s].forEach(function (x) { nodes.push(x); });
+      nodes.forEach(function (x) { x.classList.remove("shake"); });
+      void root.offsetWidth; // restart the animation
+      nodes.forEach(function (x) { x.classList.add("shake"); });
+      setTimeout(function () { nodes.forEach(function (x) { x.classList.remove("shake"); }); }, 300);
+    }
+    return { el: scroll, field: field, update: update, shake: shake, setCell: setCell };
+  }
+
+  function calcCell(n, rows) {
+    var vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    var avail = Math.min(vw, 560) - 32 - 36 - 3; // gutters, guide column, borders
+    var byW = Math.floor(avail / n);
+    var cell = Math.max(26, Math.min(44, byW));
+    var vh = window.innerHeight || 640;
+    var byH = Math.floor((vh - 250) / rows);
+    if (byH < cell) cell = Math.max(26, byH);
+    return cell;
+  }
+
+  /* ---------- screens ---------- */
+  var app = document.getElementById("app");
+
+  function mount(nodes) {
+    app.textContent = "";
+    nodes.forEach(function (n) { app.appendChild(n); });
+  }
+
+  function render() {
+    ui = null;
+    if (!puzzles.length && (screen === "puzzle" || screen === "result")) screen = "home";
+    if (screen === "home") renderHome();
+    else if (screen === "how") renderHow();
+    else if (screen === "puzzle") renderPuzzle();
+    else if (screen === "result") renderResult();
+    else if (screen === "done") renderDone();
+    else if (screen === "export") renderExport();
+    else if (screen === "consent") renderConsent();
+    else renderHome();
+    window.scrollTo(0, 0);
+  }
+  function go(s) { screen = s; render(); }
+
+  function startPlay() {
+    if (SHARE_READY && sget(SHARE_KEY) === null) { go("consent"); return; }
+    var nx = pickNext(null);
+    if (!nx) { go("done"); return; }
+    newSession(nx.pz, nx.again);
+    go("puzzle");
+  }
+
+  function renderHome() {
+    var langBtns = h("div", "seg");
+    langBtns.setAttribute("role", "group");
+    langBtns.setAttribute("aria-label", t("aria_lang"));
+    ["en", "es"].forEach(function (l) {
+      var b = btn(t(l === "en" ? "lang_en" : "lang_es"), "", function () { setLang(l); });
+      b.setAttribute("aria-pressed", l === lang ? "true" : "false");
+      b.lang = l;
+      langBtns.appendChild(b);
+    });
+    var nodes = [
+      h("h1", "", t("title")),
+      h("p", "tagline", t("tagline")),
+      h("p", "", t("intro")),
+      h("p", "card note", t("test_note") + " " + t(sharingOn() ? "share_note_on" : "share_note_off"))
+    ];
+    if (!puzzles.length) {
+      nodes.push(h("p", "card", t("no_puzzles")));
+    } else {
+      nodes.push(h("p", "", t("progress", { n: solvedCount(), total: puzzles.length })));
+    }
+    var stack = h("div", "stack");
+    var play = btn(t("play"), "primary", startPlay);
+    play.disabled = !puzzles.length;
+    stack.appendChild(play);
+    stack.appendChild(btn(t("how_btn"), "", function () { go("how"); }));
+    stack.appendChild(btn(t("export_btn"), "", function () { go("export"); }));
+    stack.appendChild(h("div", "", [h("div", "small", t("language")), langBtns]));
+    var armBtns = h("div", "seg");
+    armBtns.setAttribute("role", "group");
+    armBtns.setAttribute("aria-label", t("aria_rules"));
+    ["stock", "fixup"].forEach(function (a) {
+      var b = btn(t("rules_" + a), "", function () { setArm(a); });
+      b.setAttribute("aria-pressed", a === arm ? "true" : "false");
+      b.dataset.arm = a;
+      armBtns.appendChild(b);
+    });
+    stack.appendChild(h("div", "", [h("div", "small", t("rules")), armBtns,
+      h("div", "small armnote", t("rules_" + arm + "_note"))]));
+    if (SHARE_READY) {
+      var shareBtns = h("div", "seg");
+      shareBtns.setAttribute("role", "group");
+      shareBtns.setAttribute("aria-label", t("sharing"));
+      [true, false].forEach(function (on) {
+        var b = btn(t(on ? "share_on" : "share_off"), "", function () { setShare(on); render(); });
+        b.setAttribute("aria-pressed", sharingOn() === on && sget(SHARE_KEY) !== null ? "true" : "false");
+        b.dataset.share = on ? "on" : "off";
+        shareBtns.appendChild(b);
+      });
+      var link = h("a", "", t("dataset_link"));
+      link.href = DATASET_URL;
+      link.target = "_blank";
+      link.rel = "noopener";
+      stack.appendChild(h("div", "", [h("div", "small", t("sharing")), shareBtns,
+        h("div", "small", [sharingOn() ? h("span", "sharestatus", t("share_status", { s: sentCount(), w: getOutbox().length })) : null,
+          sharingOn() ? " · " : null, link])]));
+    }
+    nodes.push(stack);
+    nodes.push(h("h2", "", t("about_title")));
+    nodes.push(h("p", "note", t("about")));
+    mount(nodes);
+  }
+
+  function renderConsent() {
+    mount([
+      h("h1", "", t("consent_title")),
+      h("p", "", t("consent_1")),
+      h("p", "", t("consent_2")),
+      h("p", "note", t("consent_3")),
+      h("div", "stack consent", [
+        btn(t("consent_yes"), "primary", function () { setShare(true); startPlay(); }),
+        btn(t("consent_no"), "", function () { setShare(false); startPlay(); })
+      ])
+    ]);
+  }
+
+  function renderHow() {
+    var demoPz = { bases: ["AG", "CA", "AC"], guide: ["A", "C", "G"], rows: 3, tokens: 2 };
+    var demoPos = [[0, 2], [1, 2], [0, 2]];
+    var demo = makeBoard(demoPz, { cell: 38, isStatic: true });
+    demo.update(demoPos);
+    var steps = arm === "fixup" ? ["how_fix_0", "how_1", "how_2", "how_fix_3"] : ["how_1", "how_2", "how_3"];
+    mount([
+      h("h1", "", t("how_title")),
+      h("div", "demo", demo.el),
+      h("ol", "steps", steps.map(function (k) { return h("li", "", t(k)); })),
+      h("div", "stack", btn(t("got_it"), "primary", function () { go("home"); }))
+    ]);
+  }
+
+  function renderPuzzle() {
+    var pz = G.pz;
+    var fix = G.arm === "fixup";
+    var idx = puzzles.indexOf(G.src) + 1;
+    var board = makeBoard(pz, { cell: calcCell(pz.bases.length, pz.rows) });
+
+    var homeBtn = btn(homeIcon(), "iconbtn", function () { go("home"); });
+    homeBtn.setAttribute("aria-label", t("home"));
+    var titleKids = [t("puzzle_label", { n: idx }) + " · " + t("level_label", { l: pz.level })];
+    if (G.again) titleKids.push(h("span", "tag", " (" + t("skipped_tag") + ")"));
+    var head = h("div", "phead", [h("div", "title", titleKids), fix ? null : starsEl(0), homeBtn]);
+    var starsHolder = head.querySelector(".stars");
+
+    var fill = h("div", "fill");
+    var track = h("div", "track", fill);
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-valuemin", "0");
+    var maxScale = Math.max(pz.greedy_score * 1.05, pz.par * 1.05, G.startScore * 1.05, 1);
+    track.setAttribute("aria-valuemax", String(Math.round(maxScale)));
+    var legScore = h("span", "", "");
+    var legend;
+    if (fix) {
+      // No par and no builder's score here: the only reference is where the board started.
+      var startMark = h("div", "mark start");
+      startMark.style.left = (G.startScore / maxScale * 100) + "%";
+      track.appendChild(startMark);
+      legend = h("div", "legend", [legScore, h("span", "", t("start_label") + " " + fmt(G.startScore))]);
+    } else {
+      var parMark = h("div", "mark par");
+      parMark.style.left = (pz.par / maxScale * 100) + "%";
+      var compMark = h("div", "mark comp");
+      compMark.style.left = (pz.greedy_score / maxScale * 100) + "%";
+      track.appendChild(parMark);
+      track.appendChild(compMark);
+      legend = h("div", "legend", [
+        legScore,
+        h("span", "", t("par_label") + " " + fmt(pz.par)),
+        h("span", "", t("computer_label") + " " + fmt(pz.greedy_score))
+      ]);
+    }
+    var score = h("div", "score", [track, legend]);
+
+    var tokens = h("div", "tokens");
+
+    var undoB = btn(t("undo"), "", doUndo);
+    var resetB = btn(t("reset"), "", doReset);
+    var skipB = btn(t("skip"), "", doSkip);
+    var submitB = btn(t("submit"), "primary", doSubmit);
+    var actions = h("div", "actions", [undoB, resetB, skipB, submitB]);
+
+    var boardWrap = h("div", "", board.el);
+    mount([head, score, tokens, boardWrap, actions]);
+
+    ui = {
+      board: board, fill: fill, track: track, maxScale: maxScale, legScore: legScore,
+      tokens: tokens, undoB: undoB, resetB: resetB, submitB: submitB, stars: starsHolder, head: head
+    };
+
+    board.field.addEventListener("click", function (ev) {
+      var cell = ev.target.closest ? ev.target.closest(".cell") : null;
+      if (!cell || !board.field.contains(cell)) return;
+      onCell(parseInt(cell.dataset.s, 10), parseInt(cell.dataset.r, 10));
+    });
+    refresh();
+  }
+
+  function refresh() {
+    if (!ui || !G) return;
+    var pz = G.pz;
+    ui.board.update(G.pos);
+    var sc = curScore();
+    ui.fill.style.width = Math.min(100, sc / ui.maxScale * 100) + "%";
+    ui.legScore.textContent = t("score_label") + " " + fmt(sc);
+    ui.track.setAttribute("aria-valuenow", String(Math.round(sc * 10) / 10));
+    var fix = G.arm === "fixup";
+    ui.track.setAttribute("aria-label", fix ? t("aria_score_fix", { s: fmt(sc), p: fmt(G.startScore) })
+      : t("aria_score", { s: fmt(sc), p: fmt(pz.par) }));
+    var left = tokensLeft();
+    ui.tokens.textContent = "";
+    ui.tokens.setAttribute("aria-label", t("aria_tokens", { n: left }));
+    // The roomy budget can run to dozens of tokens: draw at most a row of them, the count says the rest.
+    var dots = fix ? Math.min(pz.tokens, MAX_DOTS) : pz.tokens;
+    for (var k = 0; k < dots; k++) {
+      var d = h("span", "tdot" + (k < left ? " on" : ""));
+      d.setAttribute("aria-hidden", "true");
+      ui.tokens.appendChild(d);
+    }
+    ui.tokens.appendChild(h("span", "", " " + t("tokens_left", { n: left })));
+    var st = PDPE.stars(pz, sc);
+    if (ui.stars) {
+      var fresh = starsEl(st);
+      ui.stars.parentNode.replaceChild(fresh, ui.stars);
+      ui.stars = fresh;
+    }
+    ui.undoB.disabled = G.history.length === 0;
+    ui.resetB.disabled = atStart();
+    ui.submitB.disabled = !fix && st < 1;
+  }
+
+  function onCell(s, r) {
+    if (!G || screen !== "puzzle") return;
+    var before = PDPE.copy(G.pos);
+    var i = PDPE.baseAt(G.pos, s, r);
+    var ok = false;
+    if (i >= 0) {
+      ok = PDPE.insert(G.pz, G.pos, s, i);
+      if (!ok) { ui.board.shake(s); return; }
+    } else if (PDPE.gapOwner(G.pos, s, r) >= 0) {
+      ok = PDPE.remove(G.pz, G.pos, s, r);
+    }
+    if (ok) {
+      G.history.push(before);
+      G.moves += 1;
+      refresh();
+    }
+  }
+
+  function doUndo() {
+    if (!G.history.length) return;
+    G.pos = G.history.pop();
+    G.undos += 1;
+    refresh();
+  }
+  function doReset() {
+    if (atStart()) return;
+    G.history.push(PDPE.copy(G.pos));
+    G.pos = PDPE.copy(G.startPos);
+    G.resets += 1;
+    refresh();
+  }
+  function doSkip() {
+    addRecord("skip");
+    var nx = pickNext(G.pz.id);
+    if (!nx) { go("done"); return; }
+    newSession(nx.pz, nx.again);
+    go("puzzle");
+  }
+  function doSubmit() {
+    var sc = curScore();
+    if (G.arm !== "fixup" && PDPE.stars(G.pz, sc) < 1) return;
+    var rec = addRecord("submit");
+    lastResult = {
+      arm: G.arm,
+      start: G.startScore,
+      stars: PDPE.stars(G.pz, sc),
+      score: rec.score,
+      par: G.pz.par,
+      used: PDPE.gaps(G.pos),
+      tokens: G.pz.tokens,
+      id: G.pz.id
+    };
+    go("result");
+  }
+
+  function renderResult() {
+    var r = lastResult;
+    if (!r) { go("home"); return; }
+    var next = btn(t("next"), "primary", function () {
+      var nx = pickNext(r.id);
+      if (!nx) { go("done"); return; }
+      newSession(nx.pz, nx.again);
+      go("puzzle");
+    });
+    var fix = r.arm === "fixup";
+    var panel = h("div", "card result", [
+      h("h2", "", t("result_title")),
+      fix ? null : starsEl(r.stars, true),
+      h("p", "big", t("result_score", { s: fmt(r.score) }) + " · " +
+        (fix ? t("result_start", { p: fmt(r.start) }) : t("result_par", { p: fmt(r.par) }))),
+      h("p", "", t("result_tokens", { u: r.used, t: r.tokens }))
+    ]);
+    mount([panel, h("div", "stack", [next, btn(t("home"), "", function () { go("home"); })])]);
+  }
+
+  function renderDone() {
+    mount([
+      h("h1", "", t("done_title")),
+      h("p", "", t("done_text")),
+      h("p", "", t("progress", { n: solvedCount(), total: puzzles.length })),
+      h("div", "stack", [
+        btn(t("export_btn"), "primary", function () { go("export"); }),
+        btn(t("home"), "", function () { go("home"); })
+      ])
+    ]);
+  }
+
+  function exportText() {
+    return JSON.stringify({ version: 2, device: deviceId(), rules: arm, exported: new Date().toISOString(), log: getLog() });
+  }
+
+  function renderExport() {
+    var ta = h("textarea", "");
+    ta.readOnly = true;
+    ta.value = exportText();
+    ta.setAttribute("aria-label", t("export_title"));
+    var status = h("span", "status", "");
+    status.setAttribute("role", "status");
+
+    var copyB = btn(t("copy"), "primary", function () {
+      ta.value = exportText();
+      function fail() {
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e) { /* ignore */ }
+        status.textContent = t("copy_failed");
+      }
+      try {
+        var p = navigator.clipboard && navigator.clipboard.writeText(ta.value);
+        if (p && typeof p.then === "function") {
+          p.then(function () { status.textContent = t("copied"); }, fail);
+        } else fail();
+      } catch (e) { fail(); }
+    });
+
+    var clearArea = h("div", "stack");
+    function showClearButton() {
+      clearArea.textContent = "";
+      clearArea.appendChild(btn(t("clear"), "danger", showConfirm));
+    }
+    function showConfirm() {
+      clearArea.textContent = "";
+      clearArea.appendChild(h("p", "card", t("clear_ask")));
+      clearArea.appendChild(btn(t("clear_yes"), "danger", function () {
+        sdel(LOG_KEY);
+        ta.value = exportText();
+        status.textContent = t("cleared");
+        showClearButton();
+      }));
+      clearArea.appendChild(btn(t("cancel"), "", showClearButton));
+    }
+    showClearButton();
+
+    mount([
+      h("h1", "", t("export_title")),
+      h("p", "", t(sharingOn() ? "export_help_on" : "export_help")),
+      ta,
+      h("div", "row", [copyB, status]),
+      clearArea,
+      h("div", "stack", btn(t("back"), "", function () { go("home"); }))
+    ]);
+  }
+
+  /* ---------- global listeners ---------- */
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (ui && G && screen === "puzzle") ui.board.setCell(calcCell(G.pz.bases.length, G.pz.rows));
+    }, 80);
+  });
+
+  render();
+  flushSoon(1000);
+})();
+</script>
+</body>
+</html>

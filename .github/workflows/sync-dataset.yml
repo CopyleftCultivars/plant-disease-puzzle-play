@@ -1,0 +1,36 @@
+# Every hour, copy shared solutions from the game's Google Form into the public dataset
+# CopyleftCultivars/plant-disease-puzzle-solutions. Needs two settings on this repo:
+#   secret   HF_TOKEN       a Hugging Face token with write access to that dataset only
+#   variable SHEET_CSV_URL  the form's response sheet, published as CSV
+# Without them the job says so and stops. It can also be run by hand from the Actions tab.
+# GitHub pauses scheduled jobs in a repo with no commits for 60 days; re-enable it there if so.
+name: Sync shared solutions to the dataset
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sync-dataset
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$SHEET_CSV_URL" ]; then
+            echo "::notice::HF_TOKEN secret or SHEET_CSV_URL variable not set yet; nothing to do"
+            exit 0
+          fi
+          pip install --quiet huggingface_hub==1.22.0
+          python sync/sync_dataset.py --csv "$SHEET_CSV_URL"

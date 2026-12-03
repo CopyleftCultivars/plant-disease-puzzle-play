@@ -583,8 +583,8 @@ if (typeof module !== "undefined") module.exports = window.PUZZLES;
      checks every record and writes the valid ones to the public dataset. With FORM_URL or
      FORM_ENTRY empty, sharing is off entirely and the page never touches the network.
      window.PDP_SHARE = {url, entry}, set before this script, overrides both (used by the tests). */
-  var FORM_URL = "";     // https://docs.google.com/forms/d/e/<form id>/formResponse
-  var FORM_ENTRY = "";   // entry.<number> of the form's one paragraph question
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScPsmqOC2FgO_PkVqIc1zj3A05m0Nj7gVwAs_nMFd0IAIfXUA/formResponse";
+  var FORM_ENTRY = "entry.290217517";   // the form's one paragraph question, "payload"
   var SHARE = (window.PDP_SHARE && typeof window.PDP_SHARE === "object") ? window.PDP_SHARE : { url: FORM_URL, entry: FORM_ENTRY };
   var SHARE_READY = !!(SHARE.url && SHARE.entry);
   var DATASET_URL = "https://huggingface.co/datasets/CopyleftCultivars/plant-disease-puzzle-solutions";
